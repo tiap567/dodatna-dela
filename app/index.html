@@ -108,6 +108,13 @@ input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{out
 dialog{border:0;border-radius:20px;padding:22px;max-width:min(420px,92vw);background:var(--b);color:var(--t)}
 dialog::backdrop{background:rgba(11,31,59,.55)}
 dialog p{font-size:17px;font-weight:600}
+.namesti{display:flex;align-items:center;gap:12px;background:var(--s);border-radius:18px;padding:14px;margin-bottom:14px}
+.namesti img{width:48px;height:48px;border-radius:12px;flex:none}
+.namesti div{flex:1}
+.namesti b{display:block;font-size:16px;line-height:1.25}
+.namesti button.glavni{width:auto;min-height:44px;font-size:15px;padding:0 14px;box-shadow:none}
+.namesti .x{background:none;border:0;font-size:22px;width:36px;height:44px;color:var(--m);flex:none}
+#dnVsebina ol{padding-left:22px;margin:8px 0}#dnVsebina li{margin:8px 0;font-size:16.5px}#dnVsebina h2{font-size:22px}
 .toast{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--m);color:var(--k);padding:12px 18px;border-radius:14px;z-index:20;font-size:15px;font-weight:600;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .podpis-slika{background:#fff;border:1px solid var(--rob);border-radius:12px;max-width:100%;height:110px;object-fit:contain;display:block}
 .nazaj{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--m);font-weight:700;padding:6px 0;min-height:44px;font-size:15.5px}
@@ -125,6 +132,7 @@ dialog p{font-size:17px;font-weight:600}
 <a href="#novo" aria-label="Novo dodatno delo"><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Novo delo</a>
 <a href="#pregled" id="mPregled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Pregled</a>
 </div></nav>
+<dialog id="dNavodila"><div id="dnVsebina"></div><button class="glavni" id="dnZapri" type="button" style="margin-top:14px">Razumem</button></dialog>
 <dialog id="dialog"><p id="dBesedilo"></p><div class="vrsta"><button class="drugi" id="dNe" type="button">Prekliči</button><button class="glavni" id="dDa" type="button">V redu</button></div></dialog>
 
 <script>
@@ -187,20 +195,38 @@ function okvir({naslov:t,nazaj,meni=true,akcija}){
 }
 function pojdi(h){if(location.hash!=='#'+h)location.hash=h;else izris()}
 
+/* ---------- namestitev na začetni zaslon ---------- */
+let namestitev=null;
+const jeNamescena=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const jeIos=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const skritoNamesti=()=>{try{return localStorage.getItem('skrijNamesti')==='1'}catch(e){return false}};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();namestitev=e;if(!location.hash||/gradbisca/.test(location.hash))izris()});
+addEventListener('appinstalled',()=>{namestitev=null;sporocilo('Aplikacija je na začetnem zaslonu.');izris()});
+function pasicaNamesti(){if(jeNamescena()||skritoNamesti()||window.claude)return'';return`<div class="namesti"><img src="ikona-192.png" alt=""><div><b>Dodajte na začetni zaslon</b><span class="majhno">Da je vedno pri roki.</span></div><button class="glavni" id="gNamesti" type="button">${namestitev?'Namesti':'Kako?'}</button><button class="x" id="gSkrijN" type="button" aria-label="Skrij">×</button></div>`}
+function vezNamesti(){$('gNamesti')&&($('gNamesti').onclick=namesti);$('gSkrijN')&&($('gSkrijN').onclick=()=>{try{localStorage.setItem('skrijNamesti','1')}catch(e){}izris()})}
+async function namesti(){
+  if(namestitev){namestitev.prompt();try{await namestitev.userChoice}catch(e){}namestitev=null;return izris()}
+  const ios=jeIos(),safari=ios&&!/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+  $('dnVsebina').innerHTML=ios?`<h2>Dodajte na iPhone</h2>${safari?'':'<p class="opozorilo">To stran najprej odprite v <b>Safariju</b>.</p>'}<ol><li>Spodaj pritisnite <b>Deli</b> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-4px"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg> (kvadrat s puščico).</li><li>Podrsajte navzdol in izberite <b>Dodaj na začetni zaslon</b>.</li><li>Zgoraj desno pritisnite <b>Dodaj</b>.</li></ol><p class="majhno">Ikona se pojavi med vašimi aplikacijami.</p>`
+  :`<h2>Dodajte na telefon</h2><ol><li>V <b>Chromu</b> desno zgoraj pritisnite <b>tri pike</b>.</li><li>Izberite <b>Namesti aplikacijo</b> ali <b>Dodaj na začetni zaslon</b>.</li><li>Potrdite z <b>Namesti</b>.</li></ol><p class="majhno">Ikona se pojavi med vašimi aplikacijami.</p>`;
+  $('dnZapri').onclick=()=>$('dNavodila').close();$('dNavodila').showModal();
+}
+
 /* ---------- gradbišča ---------- */
 function zaslonGradbisca(){
   okvir({naslov:nast.podjetje||nast.ime||'Dodatna dela'});
   let h='';
   if(!trajno)h+='<div class="opozorilo">V tem predogledu se podatki ne shranijo trajno. V aplikaciji na telefonu se.</div>';
+  h+=pasicaNamesti();
   if(!nast.ime&&!nast.podjetje)h+=`<div class="junak"><h2>Dobrodošli</h2><p>Vsako dodatno delo zapišete v minuti, stranka ga potrdi s podpisom na vašem telefonu in takoj dobi potrdilo.</p><button class="drugi" style="background:var(--k);border:0" id="gUvod" type="button">Začnite: vpišite svoje podatke</button></div>`;
   if(!grad.length){
     h+=`<div class="prazno"><svg viewBox="0 0 130 96" aria-hidden="true"><path d="M14 86V46l36-28 36 28v40z" fill="#fff" stroke="#0B1F3B" stroke-width="3" stroke-linejoin="round"/><rect x="40" y="58" width="20" height="28" fill="#BFD3E6"/><rect x="72" y="30" width="44" height="56" rx="6" fill="#fff" stroke="#0B1F3B" stroke-width="3"/><path d="M80 44h28M80 54h28M80 64h16" stroke="#BFD3E6" stroke-width="4" stroke-linecap="round"/><path d="M80 76c4-6 6 4 10-1s5 3 9 0" fill="none" stroke="#0B1F3B" stroke-width="2.5" stroke-linecap="round"/></svg><p><b>Še nimate gradbišča.</b></p><p>Za vsako stranko odprite gradbišče. Tam bodo vsa dodatna dela in skupni znesek za račun.</p></div>`;
-    $('vsebina').innerHTML=h;$('gUvod')&&($('gUvod').onclick=()=>pojdi('nastavitve'));
+    $('vsebina').innerHTML=h;vezNamesti();$('gUvod')&&($('gUvod').onclick=()=>pojdi('nastavitve'));
     okvir({naslov:'Dodatna dela',akcija:`<button class="glavni" id="gNovoG" type="button">${IK.plus} Novo gradbišče</button>`,meni:false});
     $('gNovoG').onclick=()=>pojdi('g-novo');return;
   }
   h+=`<div class="iskanje">${IK.isci}<input id="iskanje" type="search" placeholder="Išči stranko, naslov ali delo" autocomplete="off" aria-label="Iskanje"></div><div id="seznam"></div><button class="drugi" id="gNovoG" type="button" style="margin-top:6px">${IK.plus} Novo gradbišče</button>`;
-  $('vsebina').innerHTML=h;
+  $('vsebina').innerHTML=h;vezNamesti();
   $('gUvod')&&($('gUvod').onclick=()=>pojdi('nastavitve'));
   $('gNovoG').onclick=()=>pojdi('g-novo');
   const izrisi=q=>{
@@ -510,6 +536,7 @@ function izris(){
   window.scrollTo(0,0);
   const h=location.hash.slice(1)||'gradbisca';
   let m;
+  if(h==='namesti'){history.replaceState(null,'','#gradbisca');zaslonGradbisca();if(!jeNamescena())setTimeout(namesti,300);return}
   if(h==='nastavitve')return zaslonNastavitve();
   if(h==='pregled')return zaslonPregled();
   if(h==='novo')return zaslonNovo();
