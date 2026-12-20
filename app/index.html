@@ -172,6 +172,8 @@ const gOf=d=>grad.find(g=>g.id===d.gradbisceId);
 const delaG=g=>dela.filter(d=>d.gradbisceId===g.id);
 const izv=d=>d.izvajalec&&(d.izvajalec.ime||d.izvajalec.podjetje)?d.izvajalec:nast;
 let vrniPo=null;
+const dl=(id,vals)=>`<datalist id="${id}">${[...new Set(vals.map(v=>String(v||'').trim()).filter(Boolean))].slice(0,300).map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;
+const prejsnjePostavke=()=>{const m=new Map();[...dela].sort((a,b)=>a.ustvarjeno-b.ustvarjeno).forEach(d=>(d.postavke||[]).forEach(p=>{const k=(p.naziv||'').trim();if(k&&st(p.cena))m.set(k.toLowerCase(),{naziv:k,enota:p.enota,cena:p.cena})}));return m};
 const strankaDela=d=>d.podpis&&d.stranka?d.stranka:(gOf(d)||{});
 
 /* ---------- okvir ---------- */
@@ -238,8 +240,8 @@ function zaslonUrediG(g){
   const nazaj=nov?(history.state?.izNovo?'novo':'gradbisca'):'g-'+g.id;
   okvir({naslov:nov?'Novo gradbišče':'Uredi stranko',nazaj,meni:false,akcija:`<button class="glavni" id="gShraniG" type="button">${nov?'Odpri gradbišče':'Shrani'}</button>`});
   $('vsebina').innerHTML=`
-  <label for="gIme">Stranka (ime in priimek ali podjetje)</label><input id="gIme" autocomplete="off" value="${esc(g.ime)}" placeholder="npr. Ana Kovač">
-  <label for="gNaslov">Naslov gradbišča</label><input id="gNaslov" autocomplete="off" value="${esc(g.naslov)}" placeholder="npr. Šmarska 5, Žalec">
+  <label for="gIme">Stranka (ime in priimek ali podjetje)</label><input id="gIme" autocomplete="off" list="lIme" value="${esc(g.ime)}" placeholder="npr. Ana Kovač">${dl('lIme',grad.filter(x=>x.id!==g.id).map(x=>x.ime))}
+  <label for="gNaslov">Naslov gradbišča</label><input id="gNaslov" autocomplete="off" list="lNaslov" value="${esc(g.naslov)}" placeholder="npr. Šmarska 5, Žalec">${dl('lNaslov',grad.map(x=>x.naslov))}
   <div class="mreza2"><div><label for="gTel">Telefon</label><input id="gTel" type="tel" autocomplete="off" value="${esc(g.telefon)}"></div><div><label for="gEmail">E-pošta</label><input id="gEmail" type="email" autocomplete="off" value="${esc(g.email)}"></div></div>
   <label for="gDavcna">Davčna številka stranke (če je podjetje)</label><input id="gDavcna" inputmode="numeric" autocomplete="off" value="${esc(g.davcna)}">
   <label for="gPonudba">Znesek prvotne ponudbe (€), ni obvezno</label><input id="gPonudba" inputmode="decimal" placeholder="npr. 2.400" value="${esc(g.ponudba)}">
@@ -286,7 +288,7 @@ function zaslonDelo(d){
   <div class="foto" id="slike"></div>
   <p class="majhno" style="margin-top:6px">Na fotografijo se samodejno vpišeta datum in ura.</p>
   <h3>Postavke in cena</h3>
-  <div id="postavke"></div>
+  <div id="postavke"></div>${dl('lPostavke',[...prejsnjePostavke().values()].map(x=>x.naziv))}
   <button class="drugi" id="gPostavka" type="button">${IK.plus} Dodaj postavko</button>
   <p class="majhno" style="margin-top:6px">Če kaj odpade, vpišite ceno z minusom, npr. -50.</p>
   <label for="fDdv">DDV</label><select id="fDdv">${DDV.map(([v,t])=>`<option value="${v}" ${v===String(d.ddv)?'selected':''}>${t}</option>`).join('')}</select>
@@ -295,10 +297,11 @@ function zaslonDelo(d){
   let cas;const shr=()=>{clearTimeout(cas);cas=setTimeout(()=>put('dela',d),350)};
   const osvezi=()=>{const z=izracun(d);$('izrSk').textContent=eur(z.skupaj);$('izrDdv').textContent=st(d.ddv)?`Skupaj z DDV (${eur(z.ddv)})`:'Skupaj';document.querySelectorAll('.postavka .sk').forEach((e,i)=>{const p=d.postavke[i];e.textContent=p?eur(st(p.kolicina)*st(p.cena)):''})};
   const postavke=()=>{
-    $('postavke').innerHTML=d.postavke.map((p,i)=>`<div class="postavka" data-i="${i}">${d.postavke.length>1?`<button class="odstrani" type="button" aria-label="Odstrani postavko">×</button>`:''}<input class="naziv" data-k="naziv" placeholder="Postavka, npr. vtičnica z montažo" value="${esc(p.naziv)}" aria-label="Naziv postavke"><div class="vrst"><input data-k="kolicina" inputmode="decimal" value="${esc(p.kolicina)}" aria-label="Količina"><select data-k="enota" aria-label="Enota">${ENOTE.map(e=>`<option ${e===p.enota?'selected':''}>${e}</option>`).join('')}</select><input data-k="cena" inputmode="decimal" placeholder="Cena €" value="${esc(p.cena)}" aria-label="Cena na enoto v evrih"></div><div class="sk"></div></div>`).join('');
-    document.querySelectorAll('.postavka').forEach(r=>{const i=+r.dataset.i;r.querySelectorAll('[data-k]').forEach(e=>e.addEventListener('input',()=>{d.postavke[i][e.dataset.k]=e.value;osvezi();shr()}));const o=r.querySelector('.odstrani');if(o)o.onclick=()=>{d.postavke.splice(i,1);postavke();osvezi();shr()}});
+    $('postavke').innerHTML=d.postavke.map((p,i)=>`<div class="postavka" data-i="${i}">${d.postavke.length>1?`<button class="odstrani" type="button" aria-label="Odstrani postavko">×</button>`:''}<input class="naziv" data-k="naziv" list="lPostavke" autocomplete="off" placeholder="Postavka, npr. vtičnica z montažo" value="${esc(p.naziv)}" aria-label="Naziv postavke"><div class="vrst"><input data-k="kolicina" inputmode="decimal" value="${esc(p.kolicina)}" aria-label="Količina"><select data-k="enota" aria-label="Enota">${ENOTE.map(e=>`<option ${e===p.enota?'selected':''}>${e}</option>`).join('')}</select><input data-k="cena" inputmode="decimal" placeholder="Cena €" value="${esc(p.cena)}" aria-label="Cena na enoto v evrih"></div><div class="sk"></div></div>`).join('');
+    document.querySelectorAll('.postavka').forEach(r=>{const i=+r.dataset.i;r.querySelectorAll('[data-k]').forEach(e=>e.addEventListener('input',()=>{d.postavke[i][e.dataset.k]=e.value;if(e.dataset.k==='naziv'&&!st(d.postavke[i].cena)){const z=prejsnje.get(e.value.trim().toLowerCase());if(z){d.postavke[i].cena=z.cena;d.postavke[i].enota=z.enota;r.querySelector('[data-k=cena]').value=z.cena;r.querySelector('[data-k=enota]').value=z.enota;sporocilo('Cena iz prejšnjega dela: '+eur(st(z.cena)))}}osvezi();shr()}));const o=r.querySelector('.odstrani');if(o)o.onclick=()=>{d.postavke.splice(i,1);postavke();osvezi();shr()}});
     osvezi();
   };
+  const prejsnje=prejsnjePostavke();
   postavke();
   $('gPostavka').onclick=()=>{d.postavke.push({naziv:'',kolicina:'1',enota:'kos',cena:''});postavke();shr();document.querySelector(`.postavka[data-i="${d.postavke.length-1}"] .naziv`).focus()};
   $('fOpis').oninput=e=>{d.opis=e.target.value;shr()};
