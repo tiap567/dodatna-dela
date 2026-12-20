@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dodatna dela</title>
+<meta name="claude:search" content="Mobilna spletna aplikacija za obrtnike: gradbišča s strankami, dodatna dela s fotografijami, postavkami in ceno, podpis stranke s prstom in PDF potrdilo, ki ga pošlješ stranki. Ima mesečni pregled potrjenih zneskov in izvoz za račun. Temno modra in kremna barva, spodnji meni z velikim gumbom na sredini. Podobno kot digitalni delovni nalog ali aplikacija za naročila dodatnih del.">
+<meta name="theme-color" content="#0B1F3B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<link rel="icon" href="ikona-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--m:#0B1F3B;--m2:#16325c;--k:#F4F1EA;--s:#BFD3E6;--s2:#e4edf5;--b:#fff;--t:#0B1F3B;--siva:#5b6677;--rob:#e3ddd0;--ok:#1f6b45;--okb:#dcefe4;--cak:#8a5a00;--cakb:#fbedcc;--rdec:#a3261b;color-scheme:light;--sen:0 1px 2px rgba(11,31,59,.06),0 4px 14px rgba(11,31,59,.06)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--k);color:var(--t);font:17px/1.45 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+header{background:var(--m);color:var(--k);padding:calc(12px + env(safe-area-inset-top)) 16px 12px;position:sticky;top:0;z-index:5}
+header>div{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:8px;min-height:44px}
+header h1{font-size:19px;margin:0;flex:1;line-height:1.2;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ikgumb{background:rgba(244,241,234,.1);color:var(--k);border:0;border-radius:12px;width:44px;height:44px;display:grid;place-items:center;flex:none}
+.ikgumb svg{width:22px;height:22px}
+main{max-width:640px;margin:0 auto;padding:16px}
+h2{font-size:26px;line-height:1.12;margin:6px 0 12px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:14px;margin:24px 0 10px;color:var(--siva);font-weight:700}
+p{margin:0 0 12px}
+button{font:inherit;cursor:pointer;color:inherit}
+.glavni{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border:0;border-radius:16px;background:var(--m);color:var(--k);font-size:17px;font-weight:700;padding:0 18px;box-shadow:0 6px 16px rgba(11,31,59,.25)}
+.drugi{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border:1.5px solid var(--m);border-radius:16px;background:var(--b);color:var(--m);font-size:16px;font-weight:700;padding:0 16px}
+.tekst{background:none;border:0;color:var(--m);font-weight:700;padding:10px 0;min-height:44px;font-size:16px}
+.vrsta{display:flex;gap:10px;flex-wrap:wrap}.vrsta>*{flex:1 1 140px}
+.akcija{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(244,241,234,0),var(--k) 28%);z-index:6}
+.akcija>div{max-width:640px;margin:0 auto;display:flex;gap:10px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--b);border-top:1px solid var(--rob);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav>div{max-width:640px;margin:0 auto;display:grid;grid-template-columns:1fr 92px 1fr;align-items:end}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--siva);text-decoration:none;font-size:12.5px;font-weight:600;padding:6px 0;min-height:52px;justify-content:center}
+nav a svg{width:24px;height:24px}
+nav a.aktiven{color:var(--m)}
+nav a.aktiven svg{stroke-width:2.4}
+nav .plus{display:grid;place-items:center;width:64px;height:64px;margin:-28px auto 2px;border-radius:22px;background:var(--m);color:var(--k);border:4px solid var(--k);box-shadow:0 8px 18px rgba(11,31,59,.3)}
+nav .plus svg{width:28px;height:28px}
+label{display:block;font-size:14px;font-weight:700;margin:14px 0 6px}
+input,textarea,select{width:100%;font:inherit;font-size:16.5px;padding:12px 13px;border:1.5px solid var(--rob);border-radius:12px;background:var(--b);color:var(--t)}
+textarea{min-height:100px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--s);outline-offset:1px;border-color:var(--m)}
+.mreza2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.kartica{display:block;width:100%;text-align:left;background:var(--b);border:0;border-radius:18px;padding:16px;margin-bottom:12px;color:var(--t);box-shadow:var(--sen)}
+.kartica .zg{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--siva);font-weight:600}
+.kartica .ime{font-weight:800;font-size:18px;margin:2px 0;line-height:1.25}
+.kartica .opis{color:var(--siva);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kartica .spd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.znesek{font-weight:800;font-size:19px}
+.znacka{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:var(--s2);color:var(--m);white-space:nowrap}
+.znacka.ok{background:var(--okb);color:var(--ok)}.znacka.cak{background:var(--cakb);color:var(--cak)}
+.foto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.foto div{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--s)}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto button{position:absolute;top:5px;right:5px;width:34px;height:34px;border-radius:99px;border:0;background:rgba(11,31,59,.85);color:#fff;font-size:18px;line-height:1}
+.dodaj-foto{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border:2px dashed var(--m2);border-radius:16px;color:var(--m);font-weight:700;background:var(--s2);margin:0}
+.dodaj-foto input{display:none}
+.junak{background:var(--m);color:var(--k);border-radius:22px;padding:20px;margin-bottom:16px;position:relative;overflow:hidden}
+.junak::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(191,211,230,.12)}
+.junak .mala{font-size:14px;color:var(--s);font-weight:600}
+.junak .velika{font-size:38px;font-weight:800;line-height:1.1;margin:4px 0;letter-spacing:-.02em}
+.junak h2{color:var(--k)}
+.racun{background:var(--b);border-radius:18px;padding:6px 16px;box-shadow:var(--sen)}
+.racun div{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--rob)}
+.racun div:last-child{border:0;font-weight:800;font-size:19px}
+.racun.brez div:last-child{border-bottom:1px solid var(--rob);font-weight:inherit;font-size:inherit}
+.racun span:last-child{font-weight:700;white-space:nowrap}
+.povzetek{background:var(--b);border-radius:18px;padding:16px;box-shadow:var(--sen)}
+.povzetek .cena{font-size:34px;font-weight:800;margin:8px 0 0;letter-spacing:-.02em}
+.izjava{font-size:16px;background:var(--s);border-radius:14px;padding:12px 14px;margin:14px 0;font-weight:500}
+.platno{position:relative;background:#fff;border:2px solid var(--m);border-radius:18px;touch-action:none;height:230px}
+.platno canvas{width:100%;height:100%;display:block;touch-action:none;border-radius:16px}
+.platno span{position:absolute;left:18px;right:18px;bottom:46px;border-top:1.5px dashed var(--siva);pointer-events:none}
+.platno em{position:absolute;left:18px;bottom:16px;font-size:14px;color:var(--siva);pointer-events:none}
+.majhno{font-size:14px;color:var(--siva)}
+.opozorilo{background:var(--cakb);border-radius:14px;padding:10px 12px;font-size:15px;margin-bottom:12px}
+.prazno{text-align:center;padding:24px 12px;color:var(--siva)}
+.prazno svg{width:130px;height:auto;margin-bottom:6px}
+.iskanje{position:relative;margin-bottom:14px}
+.iskanje input{padding-left:44px;border-radius:14px;border-color:transparent;box-shadow:var(--sen)}
+.iskanje svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--siva)}
+.postavka{background:var(--b);border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:var(--sen);position:relative}
+.postavka .vrst{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.2fr);gap:8px;margin-top:8px}
+.postavka input,.postavka select{padding:10px;font-size:16px}
+.postavka .odstrani{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:99px;background:var(--s2);color:var(--m);font-size:18px}
+.postavka .naziv{padding-right:48px}
+.postavka .sk{text-align:right;font-size:14px;color:var(--siva);margin-top:6px}
+.stolpci{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:150px;margin-top:8px}
+.stolpci div{display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;font-size:12px;color:var(--siva);font-weight:600}
+.stolpci i{display:block;width:100%;max-width:44px;background:var(--s);border-radius:8px 8px 3px 3px;min-height:4px}
+.stolpci .ta i{background:var(--m)}
+.stolpci b{font-size:11.5px;color:var(--m);margin-bottom:4px;white-space:nowrap}
+.mesec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.mesec b{font-size:18px;text-transform:capitalize}
+.mesec button{width:44px;height:44px;border-radius:12px;border:0;background:var(--b);box-shadow:var(--sen);font-size:20px}
+.stevci{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.stevci div{background:var(--b);border-radius:16px;padding:12px 14px;box-shadow:var(--sen)}
+.stevci b{display:block;font-size:22px;font-weight:800}
+.stevci span{font-size:13px;color:var(--siva);font-weight:600}
+.logo{display:flex;align-items:center;gap:12px;background:var(--b);border-radius:16px;padding:12px;box-shadow:var(--sen)}
+.logo img{width:64px;height:64px;object-fit:contain;border-radius:10px;background:var(--k)}
+.logo label{margin:0;flex:1}
+.logo input{display:none}
+dialog{border:0;border-radius:20px;padding:22px;max-width:min(420px,92vw);background:var(--b);color:var(--t)}
+dialog::backdrop{background:rgba(11,31,59,.55)}
+dialog p{font-size:17px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--m);color:var(--k);padding:12px 18px;border-radius:14px;z-index:20;font-size:15px;font-weight:600;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.podpis-slika{background:#fff;border:1px solid var(--rob);border-radius:12px;max-width:100%;height:110px;object-fit:contain;display:block}
+.nazaj{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--m);font-weight:700;padding:6px 0;min-height:44px;font-size:15.5px}
+.info{font-size:15px;color:var(--siva);display:grid;gap:2px;margin-bottom:12px}
+.skrij{display:none!important}
+@media (prefers-reduced-motion:no-preference){main{animation:pr .18s ease-out}@keyframes pr{from{opacity:0;transform:translateY(6px)}}.glavni:active,.drugi:active,.kartica:active,nav .plus:active{transform:scale(.97)}.glavni,.drugi,.kartica,nav .plus{transition:transform .08s}}
+</style>
+</head>
+<body>
+<header><div><button class="ikgumb skrij" id="gNazajH" type="button" aria-label="Nazaj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="naslov">Dodatna dela</h1><button class="ikgumb" id="gNastavitve" type="button" aria-label="Moji podatki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></div></header>
+<main id="vsebina"><p>Nalagam …</p></main>
+<div class="akcija skrij" id="akcija"></div>
+<nav id="meni"><div>
+<a href="#gradbisca" id="mGradbisca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Gradbišča</a>
+<a href="#novo" aria-label="Novo dodatno delo"><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Novo delo</a>
+<a href="#pregled" id="mPregled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Pregled</a>
+</div></nav>
+<dialog id="dialog"><p id="dBesedilo"></p><div class="vrsta"><button class="drugi" id="dNe" type="button">Prekliči</button><button class="glavni" id="dDa" type="button">V redu</button></div></dialog>
+
+<script>
+{
+/* ---------- shramba ---------- */
+const BAZA='dodatna-dela';
+let db=null,trajno=true;const mem={dela:new Map(),gradbisca:new Map(),nastavitve:new Map()};
+function odpriBazo(){return new Promise(r=>{try{const q=indexedDB.open(BAZA,2);q.onupgradeneeded=()=>{const x=q.result;for(const [s,k] of [['dela','id'],['gradbisca','id']])if(!x.objectStoreNames.contains(s))x.createObjectStore(s,{keyPath:k});if(!x.objectStoreNames.contains('nastavitve'))x.createObjectStore('nastavitve')};q.onsuccess=()=>{db=q.result;r()};q.onerror=q.onblocked=()=>{trajno=false;r()}}catch(e){trajno=false;r()}})}
+function tx(s,m,f){return new Promise((r,x)=>{try{const t=db.transaction(s,m);const q=f(t.objectStore(s));t.oncomplete=()=>r(q&&q.result);t.onerror=()=>x(t.error)}catch(e){x(e)}})}
+const put=(s,o)=>db?tx(s,'readwrite',x=>x.put(o)):(mem[s].set(o.id,o),Promise.resolve());
+const all=s=>db?tx(s,'readonly',x=>x.getAll()):Promise.resolve([...mem[s].values()]);
+const del=(s,id)=>db?tx(s,'readwrite',x=>x.delete(id)):(mem[s].delete(id),Promise.resolve());
+let nast={};
+const beriNast=async()=>{if(db)nast=(await tx('nastavitve','readonly',s=>s.get('obrtnik')))||{}};
+const pisiNast=()=>db?tx('nastavitve','readwrite',s=>s.put(nast,'obrtnik')):Promise.resolve();
+
+/* ---------- pomočniki ---------- */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
+const eur=n=>new Intl.NumberFormat('sl-SI',{style:'currency',currency:'EUR'}).format(n||0);
+const eurK=n=>Math.abs(n)>=1000?new Intl.NumberFormat('sl-SI',{maximumFractionDigits:1}).format(n/1000)+' tis. €':new Intl.NumberFormat('sl-SI',{maximumFractionDigits:0}).format(n)+' €';
+const stv=n=>new Intl.NumberFormat('sl-SI',{maximumFractionDigits:2}).format(n||0);
+const datum=t=>new Date(t).toLocaleString('sl-SI',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const dan=t=>new Date(t).toLocaleDateString('sl-SI');
+const MESECI=['januar','februar','marec','april','maj','junij','julij','avgust','september','oktober','november','december'];
+const KRATKO=['jan','feb','mar','apr','maj','jun','jul','avg','sep','okt','nov','dec'];
+function izracun(d){const osnova=(d.postavke||[]).reduce((s,p)=>s+st(p.kolicina)*st(p.cena),0);const ddv=osnova*st(d.ddv)/100;return{osnova,ddv,skupaj:osnova+ddv}}
+function sporocilo(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}
+function vprasaj(t,da='V redu'){return new Promise(r=>{const d=$('dialog');$('dBesedilo').textContent=t;$('dDa').textContent=da;$('dDa').onclick=()=>{d.close();r(true)};$('dNe').onclick=()=>{d.close();r(false)};d.showModal()})}
+const novId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+async function zgoscena(o){try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(o)));return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return''}}
+const IK={
+  isci:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  foto:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  plus:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  nazaj:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'
+};
+
+/* ---------- stanje ---------- */
+let dela=[],grad=[];
+const ENOTE=['kos','pavšal','m²','m','m³','ura','kg','kpl'];
+const DDV=[['0','Brez DDV'],['22','22 % DDV'],['9.5','9,5 % DDV']];
+const gOf=d=>grad.find(g=>g.id===d.gradbisceId);
+const delaG=g=>dela.filter(d=>d.gradbisceId===g.id);
+const strankaDela=d=>d.podpis&&d.stranka?d.stranka:(gOf(d)||{});
+
+/* ---------- okvir ---------- */
+function okvir({naslov:t,nazaj,meni=true,akcija}){
+  $('naslov').textContent=t;
+  $('gNazajH').classList.toggle('skrij',!nazaj);$('gNazajH').onclick=()=>pojdi(nazaj);
+  $('meni').classList.toggle('skrij',!meni);
+  const h=location.hash.slice(1)||'gradbisca';
+  $('mGradbisca').classList.toggle('aktiven',/^(gradbisca|g-)/.test(h));$('mPregled').classList.toggle('aktiven',h==='pregled');
+  $('akcija').classList.toggle('skrij',!akcija);$('akcija').innerHTML=akcija?'<div>'+akcija+'</div>':'';
+}
+function pojdi(h){if(location.hash!=='#'+h)location.hash=h;else izris()}
+
+/* ---------- gradbišča ---------- */
+function zaslonGradbisca(){
+  okvir({naslov:nast.podjetje||nast.ime||'Dodatna dela'});
+  let h='';
+  if(!trajno)h+='<div class="opozorilo">V tem predogledu se podatki ne shranijo trajno. V aplikaciji na telefonu se.</div>';
+  if(!nast.ime&&!nast.podjetje)h+=`<div class="junak"><h2>Dobrodošli</h2><p>Vsako dodatno delo zapišete v minuti, stranka ga potrdi s podpisom na vašem telefonu in takoj dobi potrdilo.</p><button class="drugi" style="background:var(--k);border:0" id="gUvod" type="button">Začnite: vpišite svoje podatke</button></div>`;
+  if(!grad.length){
+    h+=`<div class="prazno"><svg viewBox="0 0 130 96" aria-hidden="true"><path d="M14 86V46l36-28 36 28v40z" fill="#fff" stroke="#0B1F3B" stroke-width="3" stroke-linejoin="round"/><rect x="40" y="58" width="20" height="28" fill="#BFD3E6"/><rect x="72" y="30" width="44" height="56" rx="6" fill="#fff" stroke="#0B1F3B" stroke-width="3"/><path d="M80 44h28M80 54h28M80 64h16" stroke="#BFD3E6" stroke-width="4" stroke-linecap="round"/><path d="M80 76c4-6 6 4 10-1s5 3 9 0" fill="none" stroke="#0B1F3B" stroke-width="2.5" stroke-linecap="round"/></svg><p><b>Še nimate gradbišča.</b></p><p>Za vsako stranko odprite gradbišče. Tam bodo vsa dodatna dela in skupni znesek za račun.</p></div>`;
+    $('vsebina').innerHTML=h;$('gUvod')&&($('gUvod').onclick=()=>pojdi('nastavitve'));
+    okvir({naslov:'Dodatna dela',akcija:`<button class="glavni" id="gNovoG" type="button">${IK.plus} Novo gradbišče</button>`,meni:false});
+    $('gNovoG').onclick=()=>pojdi('g-novo');return;
+  }
+  h+=`<div class="iskanje">${IK.isci}<input id="iskanje" type="search" placeholder="Išči stranko, naslov ali delo" autocomplete="off" aria-label="Iskanje"></div><div id="seznam"></div><button class="drugi" id="gNovoG" type="button" style="margin-top:6px">${IK.plus} Novo gradbišče</button>`;
+  $('vsebina').innerHTML=h;
+  $('gUvod')&&($('gUvod').onclick=()=>pojdi('nastavitve'));
+  $('gNovoG').onclick=()=>pojdi('g-novo');
+  const izrisi=q=>{
+    q=q.trim().toLowerCase();
+    const zadnja=g=>Math.max(g.ustvarjeno,...delaG(g).map(d=>d.podpis?.cas||d.ustvarjeno));
+    const sez=[...grad].filter(g=>!q||[g.ime,g.naslov,g.telefon,...delaG(g).map(d=>d.opis+' '+(d.postavke||[]).map(p=>p.naziv).join(' '))].join(' ').toLowerCase().includes(q)).sort((a,b)=>zadnja(b)-zadnja(a));
+    $('seznam').innerHTML=sez.length?sez.map(g=>{const dd=delaG(g),pod=dd.filter(d=>d.podpis),cak=dd.length-pod.length,v=pod.reduce((s,d)=>s+izracun(d).skupaj,0);
+      return`<button class="kartica" type="button" data-id="${esc(g.id)}"><div class="zg"><span>${esc(g.naslov||'Brez naslova')}</span><span>${dd.length} ${dd.length===1?'delo':dd.length===2?'deli':dd.length<5&&dd.length?'dela':'del'}</span></div><div class="ime">${esc(g.ime)}</div><div class="spd"><span class="znesek">${eur(v)}<span class="majhno" style="font-weight:600"> dodatno</span></span>${cak?`<span class="znacka cak">${cak} čaka na podpis</span>`:pod.length?'<span class="znacka ok">Vse podpisano</span>':''}</div></button>`}).join(''):`<p class="prazno">Ni zadetkov.</p>`;
+    document.querySelectorAll('#seznam .kartica').forEach(b=>b.onclick=()=>pojdi('g-'+b.dataset.id));
+  };
+  izrisi('');$('iskanje').oninput=e=>izrisi(e.target.value);
+}
+
+function zaslonGradbisce(g){
+  okvir({naslov:g.ime,nazaj:'gradbisca'});
+  const dd=delaG(g).sort((a,b)=>b.ustvarjeno-a.ustvarjeno),pod=dd.filter(d=>d.podpis),vd=pod.reduce((s,d)=>s+izracun(d).skupaj,0),cak=dd.filter(d=>!d.podpis);
+  $('vsebina').innerHTML=`
+  <div class="info">${g.naslov?`<span>${esc(g.naslov)}</span>`:''}${g.telefon||g.email?`<span>${esc([g.telefon,g.email].filter(Boolean).join(' · '))}</span>`:''}</div>
+  <div class="racun">
+    <div><span>Prvotna ponudba</span><span>${st(g.ponudba)?eur(st(g.ponudba)):'<span class="majhno">ni vpisana</span>'}</span></div>
+    <div><span>Dodatna dela, podpisana (${pod.length})</span><span>${eur(vd)}</span></div>
+    ${cak.length?`<div><span class="majhno">Čaka na podpis (${cak.length})</span><span class="majhno">${eur(cak.reduce((s,d)=>s+izracun(d).skupaj,0))}</span></div>`:''}
+    <div><span>Skupaj za račun</span><span>${eur(st(g.ponudba)+vd)}</span></div>
+  </div>
+  <h3>Dodatna dela</h3>
+  ${dd.length?dd.map(d=>`<button class="kartica" type="button" data-id="${esc(d.id)}"><div class="zg"><span>št. ${esc(d.stevilka)}</span><span>${dan(d.podpis?.cas||d.ustvarjeno)}</span></div><div class="opis" style="color:var(--t);font-weight:600;font-size:16px">${esc(d.opis||(d.postavke||[]).map(p=>p.naziv).filter(Boolean).join(', ')||'Brez opisa')}</div><div class="spd"><span class="znesek">${eur(izracun(d).skupaj)}</span><span class="znacka ${d.podpis?'ok':'cak'}">${d.podpis?'Podpisano':'Čaka na podpis'}</span></div></button>`).join(''):'<p class="majhno">Še ni dodatnih del. Ko stranka naroči kaj, česar ni bilo v ponudbi, pritisnite spodnji gumb.</p>'}
+  <div class="vrsta" style="margin-top:8px"><button class="drugi" id="gUrediG" type="button">Uredi stranko</button>${dd.length?'<button class="drugi" id="gCsv" type="button">Izvoz za račun</button>':''}</div>`;
+  document.querySelectorAll('.kartica').forEach(b=>b.onclick=()=>{const d=dela.find(x=>x.id===b.dataset.id);pojdi((d.podpis?'potrdilo-':'delo-')+d.id)});
+  $('gUrediG').onclick=()=>pojdi('g-uredi-'+g.id);
+  $('gCsv')&&($('gCsv').onclick=()=>izvoziCsv(dd,g.ime));
+  okvir({naslov:g.ime,nazaj:'gradbisca',meni:false,akcija:`<button class="glavni" id="gNovoD" type="button">${IK.plus} Novo dodatno delo</button>`});
+  $('gNovoD').onclick=()=>novoDelo(g);
+}
+
+function zaslonUrediG(g){
+  const nov=!g;g=g||{id:novId(),ime:'',naslov:'',telefon:'',email:'',davcna:'',ponudba:'',ustvarjeno:Date.now()};
+  const nazaj=nov?(history.state?.izNovo?'novo':'gradbisca'):'g-'+g.id;
+  okvir({naslov:nov?'Novo gradbišče':'Uredi stranko',nazaj,meni:false,akcija:`<button class="glavni" id="gShraniG" type="button">${nov?'Odpri gradbišče':'Shrani'}</button>`});
+  $('vsebina').innerHTML=`
+  <label for="gIme">Stranka (ime in priimek ali podjetje)</label><input id="gIme" autocomplete="off" value="${esc(g.ime)}" placeholder="npr. Ana Kovač">
+  <label for="gNaslov">Naslov gradbišča</label><input id="gNaslov" autocomplete="off" value="${esc(g.naslov)}" placeholder="npr. Šmarska 5, Žalec">
+  <div class="mreza2"><div><label for="gTel">Telefon</label><input id="gTel" type="tel" autocomplete="off" value="${esc(g.telefon)}"></div><div><label for="gEmail">E-pošta</label><input id="gEmail" type="email" autocomplete="off" value="${esc(g.email)}"></div></div>
+  <label for="gDavcna">Davčna številka stranke (če je podjetje)</label><input id="gDavcna" inputmode="numeric" autocomplete="off" value="${esc(g.davcna)}">
+  <label for="gPonudba">Znesek prvotne ponudbe (€), ni obvezno</label><input id="gPonudba" inputmode="decimal" placeholder="npr. 2.400" value="${esc(g.ponudba)}">
+  <p class="majhno" style="margin-top:6px">Tako vidite, koliko je skupaj s ponudbo in dodatnimi deli.</p>
+  ${nov?'':'<button class="tekst" id="gIzbrisiG" type="button" style="color:var(--rdec);margin-top:14px">Izbriši gradbišče</button>'}`;
+  $('gShraniG').onclick=async()=>{
+    const ime=$('gIme').value.trim();if(!ime)return sporocilo('Vpišite ime stranke.');
+    Object.assign(g,{ime,naslov:$('gNaslov').value.trim(),telefon:$('gTel').value.trim(),email:$('gEmail').value.trim(),davcna:$('gDavcna').value.trim(),ponudba:$('gPonudba').value.replace(/\./g,'').trim()});
+    await put('gradbisca',g);if(nov){grad.push(g);if(history.state?.izNovo)return novoDelo(g,true)}
+    history.replaceState(null,'','#g-'+g.id);izris();
+  };
+  if(!nov)$('gIzbrisiG').onclick=async()=>{const n=delaG(g).length;if(await vprasaj(n?`Izbrišem gradbišče in vseh ${n} dodatnih del? Tega ni mogoče razveljaviti.`:'Izbrišem to gradbišče?','Izbriši')){for(const d of delaG(g))await del('dela',d.id);dela=dela.filter(d=>d.gradbisceId!==g.id);await del('gradbisca',g.id);grad=grad.filter(x=>x.id!==g.id);pojdi('gradbisca')}};
+  if(nov)setTimeout(()=>$('gIme').focus(),50);
+}
+
+function zaslonNovo(){
+  if(!grad.length){history.replaceState({izNovo:1},'','#g-novo');return zaslonUrediG(null)}
+  okvir({naslov:'Novo dodatno delo',nazaj:'gradbisca'});
+  const zadnja=g=>Math.max(g.ustvarjeno,...delaG(g).map(d=>d.ustvarjeno));
+  $('vsebina').innerHTML=`<h2>Za katero gradbišče?</h2><div class="iskanje">${IK.isci}<input id="iskanje" type="search" placeholder="Išči stranko" autocomplete="off" aria-label="Iskanje"></div><button class="drugi" id="gNovoG" type="button" style="margin-bottom:14px">${IK.plus} Novo gradbišče</button><div id="seznam"></div>`;
+  const izr=q=>{q=q.trim().toLowerCase();$('seznam').innerHTML=[...grad].filter(g=>!q||(g.ime+' '+g.naslov).toLowerCase().includes(q)).sort((a,b)=>zadnja(b)-zadnja(a)).map(g=>`<button class="kartica" type="button" data-id="${esc(g.id)}"><div class="ime">${esc(g.ime)}</div><div class="opis">${esc(g.naslov||'')}</div></button>`).join('');document.querySelectorAll('#seznam .kartica').forEach(b=>b.onclick=()=>novoDelo(grad.find(g=>g.id===b.dataset.id),true))};
+  izr('');$('iskanje').oninput=e=>izr(e.target.value);
+  $('gNovoG').onclick=()=>{history.pushState({izNovo:1},'','#g-novo');izris()};
+}
+
+/* ---------- dodatno delo ---------- */
+async function novoDelo(g,zamenjaj){
+  const leto=new Date().getFullYear();
+  const st_=dela.filter(d=>String(d.stevilka).startsWith(leto+'-')).map(d=>parseInt(String(d.stevilka).split('-')[1])||0);
+  const d={id:novId(),gradbisceId:g.id,stevilka:leto+'-'+String((st_.length?Math.max(...st_):0)+1).padStart(3,'0'),ustvarjeno:Date.now(),opis:'',fotografije:[],postavke:[{naziv:'',kolicina:'1',enota:'kos',cena:''}],ddv:nast.ddv??'0',podpis:null};
+  await put('dela',d);dela.push(d);
+  if(zamenjaj)history.replaceState(null,'','#delo-'+d.id);else history.pushState(null,'','#delo-'+d.id);izris();
+}
+
+function zaslonDelo(d){
+  const g=gOf(d)||{ime:'?'};
+  okvir({naslov:'Dodatno delo št. '+d.stevilka,nazaj:'g-'+d.gradbisceId,meni:false,akcija:'<button class="glavni" id="gPodpis" type="button">Naprej: podpis stranke</button>'});
+  $('vsebina').innerHTML=`
+  <div class="info"><span><b style="color:var(--t)">${esc(g.ime)}</b>${g.naslov?' · '+esc(g.naslov):''}</span></div>
+  <label for="fOpis" style="margin-top:4px">Kaj je bilo dodatno naročeno?</label>
+  <textarea id="fOpis" placeholder="npr. Stranka je na gradbišču naročila dodatno vtičnico v kuhinji. Za narek pritisnite mikrofon na tipkovnici.">${esc(d.opis)}</textarea>
+  <h3>Fotografije</h3>
+  <label class="dodaj-foto" for="fFoto">${IK.foto} Fotografiraj ali izberi<input id="fFoto" type="file" accept="image/*" multiple></label>
+  <div class="foto" id="slike"></div>
+  <p class="majhno" style="margin-top:6px">Na fotografijo se samodejno vpišeta datum in ura.</p>
+  <h3>Postavke in cena</h3>
+  <div id="postavke"></div>
+  <button class="drugi" id="gPostavka" type="button">${IK.plus} Dodaj postavko</button>
+  <p class="majhno" style="margin-top:6px">Če kaj odpade, vpišite ceno z minusom, npr. -50.</p>
+  <label for="fDdv">DDV</label><select id="fDdv">${DDV.map(([v,t])=>`<option value="${v}" ${v===String(d.ddv)?'selected':''}>${t}</option>`).join('')}</select>
+  <div class="junak" style="margin-top:14px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="mala" id="izrDdv">Skupaj</span><b id="izrSk" style="font-size:26px"></b></div>
+  <button class="tekst" id="gIzbrisi" type="button" style="color:var(--rdec)">Izbriši to dodatno delo</button>`;
+  let cas;const shr=()=>{clearTimeout(cas);cas=setTimeout(()=>put('dela',d),350)};
+  const osvezi=()=>{const z=izracun(d);$('izrSk').textContent=eur(z.skupaj);$('izrDdv').textContent=st(d.ddv)?`Skupaj z DDV (${eur(z.ddv)})`:'Skupaj';document.querySelectorAll('.postavka .sk').forEach((e,i)=>{const p=d.postavke[i];e.textContent=p?eur(st(p.kolicina)*st(p.cena)):''})};
+  const postavke=()=>{
+    $('postavke').innerHTML=d.postavke.map((p,i)=>`<div class="postavka" data-i="${i}">${d.postavke.length>1?`<button class="odstrani" type="button" aria-label="Odstrani postavko">×</button>`:''}<input class="naziv" data-k="naziv" placeholder="Postavka, npr. vtičnica z montažo" value="${esc(p.naziv)}" aria-label="Naziv postavke"><div class="vrst"><input data-k="kolicina" inputmode="decimal" value="${esc(p.kolicina)}" aria-label="Količina"><select data-k="enota" aria-label="Enota">${ENOTE.map(e=>`<option ${e===p.enota?'selected':''}>${e}</option>`).join('')}</select><input data-k="cena" inputmode="decimal" placeholder="Cena €" value="${esc(p.cena)}" aria-label="Cena na enoto v evrih"></div><div class="sk"></div></div>`).join('');
+    document.querySelectorAll('.postavka').forEach(r=>{const i=+r.dataset.i;r.querySelectorAll('[data-k]').forEach(e=>e.addEventListener('input',()=>{d.postavke[i][e.dataset.k]=e.value;osvezi();shr()}));const o=r.querySelector('.odstrani');if(o)o.onclick=()=>{d.postavke.splice(i,1);postavke();osvezi();shr()}});
+    osvezi();
+  };
+  postavke();
+  $('gPostavka').onclick=()=>{d.postavke.push({naziv:'',kolicina:'1',enota:'kos',cena:''});postavke();shr();document.querySelector(`.postavka[data-i="${d.postavke.length-1}"] .naziv`).focus()};
+  $('fOpis').oninput=e=>{d.opis=e.target.value;shr()};
+  $('fDdv').onchange=e=>{d.ddv=e.target.value;nast.ddv=d.ddv;pisiNast();osvezi();shr()};
+  const slike=()=>{$('slike').innerHTML=d.fotografije.map((s,i)=>`<div><img src="${s}" alt="Fotografija ${i+1}"><button type="button" data-i="${i}" aria-label="Odstrani fotografijo">×</button></div>`).join('');$('slike').querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(await vprasaj('Odstranim to fotografijo?','Odstrani')){d.fotografije.splice(+b.dataset.i,1);put('dela',d);slike()}})};
+  slike();
+  $('fFoto').onchange=async e=>{const f=[...e.target.files];e.target.value='';if(!f.length)return;sporocilo('Pripravljam fotografije …');for(const x of f){try{d.fotografije.push(await zmanjsaj(x))}catch(er){sporocilo('Te slike ni bilo mogoče odpreti.')}}await put('dela',d);slike()};
+  $('gIzbrisi').onclick=async()=>{if(await vprasaj('Izbrišem to dodatno delo? Tega ni mogoče razveljaviti.','Izbriši')){await del('dela',d.id);dela=dela.filter(x=>x.id!==d.id);pojdi('g-'+d.gradbisceId)}};
+  $('gPodpis').onclick=async()=>{
+    d.postavke=d.postavke.filter(p=>p.naziv.trim()||st(p.cena));if(!d.postavke.length)d.postavke=[{naziv:'',kolicina:'1',enota:'kos',cena:''}];
+    if(!d.opis.trim()&&!d.postavke.some(p=>p.naziv.trim())){postavke();return sporocilo('Na kratko opišite, kaj je bilo naročeno.')}
+    if(!izracun(d).osnova){postavke();return sporocilo('Vpišite ceno.')}
+    clearTimeout(cas);await put('dela',d);history.pushState(null,'','#podpis-'+d.id);izris()};
+}
+
+function zmanjsaj(file){return new Promise((r,x)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>{const m=1400,k=Math.min(1,m/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const g=c.getContext('2d');g.drawImage(i,0,0,c.width,c.height);
+  const t=file.lastModified&&Date.now()-file.lastModified<1000*60*60*24*365*3?file.lastModified:Date.now();const txt=datum(t);const fs=Math.max(16,Math.round(c.width/34));g.font=`700 ${fs}px system-ui,sans-serif`;const w=g.measureText(txt).width;g.fillStyle='rgba(11,31,59,.78)';g.fillRect(0,c.height-fs*1.9,w+fs*1.4,fs*1.9);g.fillStyle='#F4F1EA';g.fillText(txt,fs*.7,c.height-fs*.6);
+  URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.78))};i.onerror=()=>{URL.revokeObjectURL(u);x()};i.src=u})}
+
+function zaslonPodpis(d){
+  const g=gOf(d)||{},z=izracun(d);
+  okvir({naslov:'Potrditev stranke',nazaj:'delo-'+d.id,meni:false,akcija:'<button class="glavni" id="gPotrdi" type="button">Potrdi s podpisom</button>'});
+  $('vsebina').innerHTML=`
+  <p class="majhno">Telefon zdaj podajte stranki.</p>
+  <div class="povzetek">
+    <div class="majhno">Dodatno delo št. ${esc(d.stevilka)} · ${esc(nast.podjetje||nast.ime||'')}</div>
+    ${d.opis?`<p style="margin:8px 0 0;white-space:pre-wrap">${esc(d.opis)}</p>`:''}
+    ${d.fotografije.length?`<div class="foto">${d.fotografije.slice(0,6).map(s=>`<div><img src="${s}" alt=""></div>`).join('')}</div>`:''}
+    <div class="racun brez" style="box-shadow:none;padding:0;margin-top:10px">${d.postavke.map(p=>`<div><span>${esc(p.naziv||'Dodatno delo')}<br><span class="majhno">${stv(st(p.kolicina))} ${esc(p.enota)} × ${eur(st(p.cena))}</span></span><span>${eur(st(p.kolicina)*st(p.cena))}</span></div>`).join('')}${st(d.ddv)?`<div style="font-weight:400;font-size:16px"><span>DDV ${stv(st(d.ddv))} %</span><span>${eur(z.ddv)}</span></div>`:''}</div>
+    <div class="cena">${eur(z.skupaj)}</div>
+  </div>
+  <div class="izjava">S podpisom potrjujem, da naročam zgoraj opisano dodatno delo in se strinjam z navedeno ceno.</div>
+  <label for="fPodpisnik">Ime in priimek podpisnika</label><input id="fPodpisnik" autocomplete="off" value="${esc(g.ime||'')}">
+  <label>Podpis s prstom</label>
+  <div class="platno"><canvas id="cv"></canvas><span></span><em>Podpišite se tukaj</em></div>
+  <button class="tekst" id="gPocisti" type="button">Počisti podpis</button>
+  <p class="majhno">Kopijo potrdila boste prejeli takoj po podpisu.</p>`;
+  const cv=$('cv'),ctx=cv.getContext('2d');let crte=0,risem=false,zad=null;
+  const velikost=()=>{const r=cv.getBoundingClientRect(),k=window.devicePixelRatio||1;cv.width=r.width*k;cv.height=r.height*k;ctx.setTransform(k,0,0,k,0,0);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0B1F3B';ctx.lineWidth=2.6;crte=0};
+  velikost();
+  const tocka=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);risem=true;zad=tocka(e);ctx.beginPath();ctx.arc(zad[0],zad[1],1.3,0,7);ctx.fillStyle='#0B1F3B';ctx.fill();crte++};
+  cv.onpointermove=e=>{if(!risem)return;e.preventDefault();const p=tocka(e);ctx.beginPath();ctx.moveTo(zad[0],zad[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();zad=p};
+  cv.onpointerup=cv.onpointercancel=()=>{risem=false};
+  $('gPocisti').onclick=velikost;
+  $('gPotrdi').onclick=async()=>{
+    const ime=$('fPodpisnik').value.trim();
+    if(!ime)return sporocilo('Vpišite ime podpisnika.');
+    if(!crte)return sporocilo('Prosimo, podpišite se v belo polje.');
+    const slika=obreziPodpis(cv);
+    d.podpis={slika,ime,cas:Date.now()};
+    d.stranka={ime:g.ime,naslov:g.naslov,telefon:g.telefon,email:g.email,davcna:g.davcna};
+    d.izvajalec={...nast};
+    d.zgoscena=await zgoscena({stevilka:d.stevilka,opis:d.opis,postavke:d.postavke,ddv:d.ddv,stranka:d.stranka,podpisnik:ime,cas:d.podpis.cas,podpis:slika,fotografije:d.fotografije});
+    await put('dela',d);history.replaceState(null,'','#potrdilo-'+d.id);izris();sporocilo('Podpisano. Zdaj pošljite potrdilo stranki.');
+  };
+}
+
+function obreziPodpis(cv){const c=cv.getContext('2d'),w=cv.width,h=cv.height,p=c.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(p[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<=x0)return cv.toDataURL();const m=10,o=document.createElement('canvas');o.width=x1-x0+2*m;o.height=y1-y0+2*m;o.getContext('2d').drawImage(cv,x0-m,y0-m,o.width,o.height,0,0,o.width,o.height);return o.toDataURL('image/png')}
+
+function zaslonPotrdilo(d){
+  const s=strankaDela(d),z=izracun(d);
+  okvir({naslov:'Potrdilo št. '+d.stevilka,nazaj:'g-'+d.gradbisceId,meni:false,akcija:'<button class="glavni" id="gDeli" type="button">Pošlji potrdilo stranki</button>'});
+  $('vsebina').innerHTML=`
+  <div class="junak"><span class="znacka ok">Podpisano</span><div class="velika" style="margin-top:10px">${eur(z.skupaj)}</div><div class="mala">${esc(d.podpis.ime)} · ${datum(d.podpis.cas)}</div></div>
+  <div class="povzetek">
+    <div class="majhno">${esc(s.ime)}${s.naslov?' · '+esc(s.naslov):''}</div>
+    ${d.opis?`<p style="margin:8px 0;white-space:pre-wrap">${esc(d.opis)}</p>`:''}
+    <div class="racun brez" style="box-shadow:none;padding:0">${d.postavke.map(p=>`<div><span>${esc(p.naziv||'Dodatno delo')} <span class="majhno">${stv(st(p.kolicina))} ${esc(p.enota)}</span></span><span>${eur(st(p.kolicina)*st(p.cena))}</span></div>`).join('')}</div>
+    ${d.fotografije.length?`<div class="foto">${d.fotografije.map(x=>`<div><img src="${x}" alt=""></div>`).join('')}</div>`:''}
+    <h3>Podpis</h3><img class="podpis-slika" src="${d.podpis.slika}" alt="Podpis stranke">
+  </div>
+  <button class="drugi" id="gPrenesi" type="button" style="margin-top:14px">Shrani PDF v telefon</button>
+  <p class="majhno" style="margin-top:8px">»Pošlji potrdilo stranki« odpre Viber, WhatsApp, e-pošto ali SMS.${s.email?' E-pošta stranke: <b>'+esc(s.email)+'</b>.':''}${s.telefon?' Telefon: <b>'+esc(s.telefon)+'</b>.':''}</p>
+  <p class="majhno">Podpisanega potrdila ni mogoče več spreminjati. Če se je kaj spremenilo, naredite novo dodatno delo.</p>`;
+  $('gDeli').onclick=()=>posljiPdf(d,true);
+  $('gPrenesi').onclick=()=>posljiPdf(d,false);
+}
+
+/* ---------- pregled ---------- */
+let mesecOff=0;
+function zaslonPregled(){
+  okvir({naslov:'Pregled'});
+  const zdaj=new Date(),ref=new Date(zdaj.getFullYear(),zdaj.getMonth()+mesecOff,1);
+  const vMesecu=(d,m)=>{const t=new Date(d.podpis.cas);return t.getFullYear()===m.getFullYear()&&t.getMonth()===m.getMonth()};
+  const pod=dela.filter(d=>d.podpis);
+  const ta=pod.filter(d=>vMesecu(d,ref)),vs=ta.reduce((s,d)=>s+izracun(d).skupaj,0);
+  const meseci=[...Array(6)].map((_,i)=>{const m=new Date(ref.getFullYear(),ref.getMonth()-5+i,1);return{m,v:pod.filter(d=>vMesecu(d,m)).reduce((s,d)=>s+izracun(d).skupaj,0)}});
+  const max=Math.max(1,...meseci.map(x=>x.v));
+  const cak=dela.filter(d=>!d.podpis);
+  const strank=new Set(ta.map(d=>d.gradbisceId)).size;
+  $('vsebina').innerHTML=`
+  <div class="mesec"><button id="mPrej" type="button" aria-label="Prejšnji mesec">‹</button><b>${MESECI[ref.getMonth()]} ${ref.getFullYear()}</b><button id="mNasl" type="button" aria-label="Naslednji mesec" ${mesecOff>=0?'disabled style="opacity:.35"':''}>›</button></div>
+  <div class="junak"><div class="mala">S podpisom potrjena dodatna dela</div><div class="velika">${eur(vs)}</div><div class="mala">${ta.length?`To je denar, ki ga imate zdaj črno na belem.`:'Ta mesec še ni podpisanih dodatnih del.'}</div></div>
+  <div class="stevci"><div><b>${ta.length}</b><span>podpisanih del</span></div><div><b>${strank}</b><span>${strank===1?'stranka':strank===2?'stranki':strank&&strank<5?'stranke':'strank'}</span></div></div>
+  <h3>Zadnjih 6 mesecev</h3>
+  <div class="povzetek"><div class="stolpci">${meseci.map((x,i)=>`<div class="${i===5?'ta':''}">${x.v?`<b>${eurK(x.v)}</b>`:''}<i style="height:${Math.round(x.v/max*100)}%"></i><span style="margin-top:4px">${KRATKO[x.m.getMonth()]}</span></div>`).join('')}</div></div>
+  ${cak.length?`<h3>Čaka na podpis (${cak.length})</h3>${cak.map(d=>`<button class="kartica" type="button" data-id="${esc(d.id)}"><div class="ime" style="font-size:16px">${esc((gOf(d)||{}).ime||'')}</div><div class="spd"><span class="znesek" style="font-size:17px">${eur(izracun(d).skupaj)}</span><span class="znacka cak">Čaka na podpis</span></div></button>`).join('')}`:''}
+  ${dela.length?`<button class="drugi" id="gCsv" type="button" style="margin-top:12px">Izvozi vsa dela za račun (Excel)</button><p class="majhno" style="margin-top:6px">Datoteko lahko pošljete računovodji ali jo odprete v Excelu.</p>`:''}`;
+  $('mPrej').onclick=()=>{mesecOff--;zaslonPregled()};$('mNasl').onclick=()=>{if(mesecOff<0){mesecOff++;zaslonPregled()}};
+  document.querySelectorAll('.kartica').forEach(b=>b.onclick=()=>pojdi('delo-'+b.dataset.id));
+  $('gCsv')&&($('gCsv').onclick=()=>izvoziCsv(dela,'vse'));
+}
+
+/* ---------- nastavitve ---------- */
+function zaslonNastavitve(){
+  okvir({naslov:'Moji podatki',nazaj:'gradbisca',meni:false,akcija:'<button class="glavni" id="gShraniN" type="button">Shrani</button>'});
+  let logo=nast.logo||'';
+  $('vsebina').innerHTML=`
+  <p class="majhno">Ti podatki se izpišejo na potrdilu. Ostanejo samo na tem telefonu.</p>
+  <div class="logo"><img id="logoImg" alt="Logotip" ${logo?`src="${logo}"`:'class="skrij"'}><label for="nLogo" class="tekst" style="cursor:pointer">${logo?'Zamenjaj logotip':'Dodaj logotip (ni obvezno)'}<input id="nLogo" type="file" accept="image/*"></label>${logo?'<button class="tekst" id="gBrezLoga" type="button" style="color:var(--rdec)">Odstrani</button>':''}</div>
+  <label for="nIme">Ime in priimek</label><input id="nIme" autocomplete="name" value="${esc(nast.ime)}">
+  <label for="nPodjetje">Ime podjetja (npr. Elektro Novak s.p.)</label><input id="nPodjetje" autocomplete="organization" value="${esc(nast.podjetje)}">
+  <label for="nNaslov">Naslov podjetja</label><input id="nNaslov" autocomplete="street-address" value="${esc(nast.naslov)}">
+  <label for="nDavcna">Davčna številka</label><input id="nDavcna" inputmode="numeric" value="${esc(nast.davcna)}">
+  <div class="mreza2"><div><label for="nTel">Telefon</label><input id="nTel" type="tel" autocomplete="tel" value="${esc(nast.telefon)}"></div><div><label for="nEmail">E-pošta</label><input id="nEmail" type="email" autocomplete="email" value="${esc(nast.email)}"></div></div>`;
+  $('nLogo').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{logo=await logoIz(f);$('logoImg').src=logo;$('logoImg').classList.remove('skrij')}catch(er){sporocilo('Slike ni bilo mogoče odpreti.')}};
+  $('gBrezLoga')&&($('gBrezLoga').onclick=()=>{logo='';$('logoImg').classList.add('skrij')});
+  $('gShraniN').onclick=async()=>{
+    Object.assign(nast,{logo,ime:$('nIme').value.trim(),podjetje:$('nPodjetje').value.trim(),naslov:$('nNaslov').value.trim(),davcna:$('nDavcna').value.trim(),telefon:$('nTel').value.trim(),email:$('nEmail').value.trim()});
+    if(!nast.ime&&!nast.podjetje)return sporocilo('Vpišite vsaj ime ali ime podjetja.');
+    await pisiNast();sporocilo('Shranjeno.');pojdi('gradbisca')};
+}
+function logoIz(f){return new Promise((r,x)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const k=Math.min(1,400/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.9))};i.onerror=()=>{URL.revokeObjectURL(u);x()};i.src=u})}
+
+/* ---------- PDF ---------- */
+function naloziSkripto(src){return new Promise((r,x)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=x;document.head.appendChild(s)})}
+async function pdf(d){
+  if(!window.jspdf)await naloziSkripto('jspdf.umd.min.js');
+  if(!window.PISAVA_NAVADNA)await naloziSkripto('pisave.js');
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+  doc.addFileToVFS('n.ttf',window.PISAVA_NAVADNA);doc.addFont('n.ttf','D','normal');doc.addFileToVFS('b.ttf',window.PISAVA_KREPKA);doc.addFont('b.ttf','D','bold');
+  const W=210,L=16,R=W-16,M='#0B1F3B',iz=d.izvajalec||nast,s=strankaDela(d),z=izracun(d);let y;
+  const pis=(t,x,yy,o={})=>{doc.setFont('D',o.b?'bold':'normal');doc.setFontSize(o.s||10);doc.setTextColor(o.c||M);doc.text(String(t),x,yy,o.a?{align:o.a}:undefined)};
+  const nova=()=>{doc.addPage();y=20};
+  const prostor=h=>{if(y+h>280)nova()};
+  doc.setFillColor(M);doc.rect(0,0,W,34,'F');
+  pis('POTRDILO O DODATNEM DELU',L,16,{b:1,s:17,c:'#F4F1EA'});
+  pis('Št. '+d.stevilka+'  ·  '+datum(d.podpis.cas),L,25,{s:10,c:'#BFD3E6'});
+  if(iz.logo){try{const q=doc.getImageProperties(iz.logo);const h=22,w=Math.min(50,h*q.width/q.height),hh=w*q.height/q.width;doc.setFillColor('#FFFFFF');doc.roundedRect(R-w-4,6,w+4,hh+4,2,2,'F');doc.addImage(iz.logo,'JPEG',R-w-2,8,w,hh)}catch(e){}}
+  y=46;
+  const blok=(x,nsl,vr)=>{pis(nsl,x,y,{b:1,s:8,c:'#5b6677'});let yy=y+5.5;vr.filter(Boolean).forEach((v,i)=>{pis(v,x,yy,{b:i===0,s:10});yy+=5});return yy};
+  const y1=blok(L,'IZVAJALEC',[iz.podjetje||iz.ime,iz.podjetje&&iz.ime?iz.ime:'',iz.naslov,iz.davcna?'Davčna št.: '+iz.davcna:'',[iz.telefon,iz.email].filter(Boolean).join(' · ')]);
+  const y2=blok(110,'NAROČNIK',[s.ime,s.naslov?'Gradbišče: '+s.naslov:'',s.davcna?'Davčna št.: '+s.davcna:'',[s.telefon,s.email].filter(Boolean).join(' · ')]);
+  y=Math.max(y1,y2)+5;
+  doc.setDrawColor('#BFD3E6');doc.setLineWidth(.4);doc.line(L,y,R,y);y+=8;
+  if(d.opis){pis('OPIS DODATNEGA DELA',L,y,{b:1,s:8,c:'#5b6677'});y+=6;doc.setFont('D','normal');doc.setFontSize(11);doc.splitTextToSize(d.opis,R-L).forEach(v=>{prostor(6);pis(v,L,y,{s:11});y+=5.4});y+=4}
+  prostor(30);
+  const glava=()=>{doc.setFillColor('#F4F1EA');doc.rect(L,y,R-L,8,'F');pis('Postavka',L+3,y+5.5,{b:1,s:9});pis('Količina',122,y+5.5,{b:1,s:9,a:'right'});pis('Cena',152,y+5.5,{b:1,s:9,a:'right'});pis('Znesek',R-3,y+5.5,{b:1,s:9,a:'right'});y+=13};
+  glava();
+  for(const p of d.postavke){doc.setFont('D','normal');doc.setFontSize(10);const vr=doc.splitTextToSize(p.naziv||'Dodatno delo',84);if(y+vr.length*4.8>272){nova();glava()}
+    pis(stv(st(p.kolicina))+' '+p.enota,122,y,{a:'right'});pis(eur(st(p.cena)),152,y,{a:'right'});pis(eur(st(p.kolicina)*st(p.cena)),R-3,y,{a:'right'});
+    vr.forEach((v,i)=>pis(v,L+3,y+i*4.8,{}));y+=vr.length*4.8+2.5;doc.setDrawColor('#e3ddd0');doc.line(L,y-1.5,R,y-1.5);y+=3}
+  prostor(30);y+=2;
+  if(st(d.ddv)){pis('Osnova',152,y,{a:'right'});pis(eur(z.osnova),R-3,y,{a:'right'});y+=6;pis('DDV '+stv(st(d.ddv))+' %',152,y,{a:'right'});pis(eur(z.ddv),R-3,y,{a:'right'});y+=7}
+  doc.setFillColor(M);doc.rect(110,y-4,R-110,11,'F');pis('SKUPAJ',113,y+3,{b:1,s:11,c:'#F4F1EA'});pis(eur(z.skupaj),R-3,y+3,{b:1,s:13,c:'#F4F1EA',a:'right'});y+=18;
+  prostor(62);
+  pis('POTRDITEV NAROČNIKA',L,y,{b:1,s:8,c:'#5b6677'});y+=6;
+  doc.setFont('D','normal');doc.setFontSize(10.5);
+  doc.splitTextToSize('S podpisom potrjujem, da naročam zgoraj opisano dodatno delo in se strinjam z navedeno ceno.',R-L).forEach(v=>{pis(v,L,y,{s:10.5});y+=5});y+=3;
+  const p=doc.getImageProperties(d.podpis.slika);let pw=Math.min(80,26*p.width/p.height),ph=pw*p.height/p.width;
+  doc.addImage(d.podpis.slika,'PNG',L,y,pw,ph);y+=ph+2;
+  doc.setDrawColor(M);doc.line(L,y,L+85,y);y+=5;
+  pis(d.podpis.ime,L,y,{b:1});pis('Podpisano: '+datum(d.podpis.cas),L,y+5,{s:9,c:'#5b6677'});y+=16;
+  if(d.fotografije.length){
+    const sir=(R-L-6)/2;
+    {const q=doc.getImageProperties(d.fotografije[0]);prostor(8+Math.min(95,sir*q.height/q.width))}
+    pis('FOTOGRAFIJE ('+d.fotografije.length+')',L,y,{b:1,s:8,c:'#5b6677'});y+=5;
+    let k=0,vis=0;
+    for(const f of d.fotografije){const q=doc.getImageProperties(f);let w=sir,h=w*q.height/q.width;if(h>95){h=95;w=h*q.width/q.height}
+      if(k===0){if(y+h>282)nova();vis=h}else{vis=Math.max(vis,h);if(y+vis>282){nova();k=0;vis=h}}
+      doc.addImage(f,'JPEG',L+k*(sir+6),y,w,h);
+      if(k===1){y+=vis+6;k=0;vis=0}else k=1}
+  }
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor('#BFD3E6');doc.line(L,286,R,286);pis('Dokument je bil podpisan na napravi izvajalca, kopijo prejme naročnik. Kontrolna koda: '+(d.zgoscena||'').slice(0,16).toUpperCase(),L,290.5,{s:7,c:'#5b6677'});pis(i+'/'+n,R,290.5,{s:7,c:'#5b6677',a:'right'})}
+  return doc.output('blob');
+}
+async function posljiPdf(d,deli){
+  sporocilo('Pripravljam PDF …');
+  let blob;try{blob=await pdf(d)}catch(e){console.error(e);return sporocilo('PDF-ja ni bilo mogoče pripraviti.')}
+  const ime='Potrdilo-dodatno-delo-'+d.stevilka+'.pdf';
+  const file=new File([blob],ime,{type:'application/pdf'});
+  const iz=d.izvajalec||nast;
+  if(deli&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Potrdilo o dodatnem delu '+d.stevilka,text:'Pozdravljeni, v prilogi je potrdilo o dodatnem delu, ki ste ga podpisali. Lep pozdrav, '+(iz.podjetje||iz.ime||'')});return}catch(e){if(e.name==='AbortError')return}}
+  await prenesi(ime,blob);
+  if(deli)sporocilo('PDF je shranjen. Pošljite ga stranki kot prilogo.');
+}
+async function prenesi(ime,blob){
+  const dl=window.__prenosi;
+  if(dl){try{await dl.save({filename:ime,data:blob});return}catch(e){return sporocilo('Prenos ni uspel.')}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ime;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+function izvoziCsv(seznam,oznaka){
+  const g=['Številka','Datum','Stranka','Naslov','Davčna stranke','Opis','Postavka','Količina','Enota','Cena na enoto','Znesek','DDV %','Podpisano','Podpisnik','Čas podpisa'];
+  const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"',n=x=>(Math.round(x*100)/100).toFixed(2).replace('.',',');
+  const r=[];[...seznam].sort((a,b)=>a.ustvarjeno-b.ustvarjeno).forEach(d=>{const s=strankaDela(d);(d.postavke||[]).forEach(p=>r.push([d.stevilka,dan(d.podpis?.cas||d.ustvarjeno),s.ime,s.naslov,s.davcna,d.opis,p.naziv,String(st(p.kolicina)).replace('.',','),p.enota,n(st(p.cena)),n(st(p.kolicina)*st(p.cena)),String(st(d.ddv)).replace('.',','),d.podpis?'da':'ne',d.podpis?.ime||'',d.podpis?datum(d.podpis.cas):''].map(c).join(';')))});
+  const blob=new Blob(['\ufeff'+[g.map(c).join(';'),...r].join('\r\n')],{type:'text/csv'});
+  const ime=('dodatna-dela-'+oznaka).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'');
+  prenesi(ime+'.csv',blob);
+}
+
+/* ---------- usmerjanje ---------- */
+function izris(){
+  window.scrollTo(0,0);
+  const h=location.hash.slice(1)||'gradbisca';
+  let m;
+  if(h==='nastavitve')return zaslonNastavitve();
+  if(h==='pregled')return zaslonPregled();
+  if(h==='novo')return zaslonNovo();
+  if(h==='g-novo')return zaslonUrediG(null);
+  if((m=h.match(/^g-uredi-(.+)$/))){const g=grad.find(x=>x.id===m[1]);if(g)return zaslonUrediG(g)}
+  if((m=h.match(/^g-(.+)$/))){const g=grad.find(x=>x.id===m[1]);if(g)return zaslonGradbisce(g)}
+  if((m=h.match(/^(delo|podpis|potrdilo)-(.+)$/))){const d=dela.find(x=>x.id===m[2]);if(d){if(d.podpis)return zaslonPotrdilo(d);return m[1]==='podpis'?zaslonPodpis(d):zaslonDelo(d)}}
+  zaslonGradbisca();
+}
+addEventListener('hashchange',izris);
+$('gNastavitve').onclick=()=>pojdi('nastavitve');
+
+/* stare zapise (prva verzija) prenese v gradbišča in postavke */
+async function prenesiStare(){
+  for(const d of dela){
+    let spr=false;
+    if(!d.postavke){d.postavke=[{naziv:'',kolicina:d.kolicina??'1',enota:d.enota||'pavšal',cena:d.cena??''}];spr=true}
+    if(!d.gradbisceId){const s=d.stranka||{};let g=grad.find(x=>x.ime===(s.ime||'Brez imena')&&x.naslov===(s.naslov||''));if(!g){g={id:novId(),ime:s.ime||'Brez imena',naslov:s.naslov||'',telefon:s.telefon||'',email:s.email||'',davcna:'',ponudba:'',ustvarjeno:d.ustvarjeno};grad.push(g);await put('gradbisca',g)}d.gradbisceId=g.id;if(!d.podpis)delete d.stranka;spr=true}
+    if(spr)await put('dela',d);
+  }
+}
+
+(async()=>{
+  await odpriBazo();
+  try{await beriNast();dela=await all('dela');grad=await all('gradbisca');await prenesiStare()}catch(e){console.error(e);trajno=false;db=null}
+  izris();
+  if('serviceWorker' in navigator&&!window.claude&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(window.claude?.use){try{window.__prenosi=await window.claude.use('downloads')}catch(e){}}
+})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "Dodatna dela",
+  "short_name": "Dodatna dela",
+  "description": "Zapiši dodatno delo, stranka ga potrdi s podpisom, potrdilo dobi v PDF.",
+  "lang": "sl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F1EA",
+  "theme_color": "#0B1F3B",
+  "icons": [
+    {"src": "ikona-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dodatna dela, aplikacija za obrtnike</title>
+<meta name="claude:search" content="Predstavitvena spletna stran slovenske aplikacije za obrtnike, s katero dodatno delo zapišeš, fotografiraš in ga stranka potrdi s podpisom na telefonu. Ima tri korake, slike zaslonov, navodila za namestitev na telefon in pogosta vprašanja. Temno modra, kremna in svetlo modra barva, telefoni z zasloni aplikacije. Podobno kot pristajalna stran za mobilno aplikacijo.">
+<meta name="description" content="Dodatno delo zapišete, fotografirate, stranka ga podpiše s prstom na vašem telefonu in takoj dobi potrdilo v PDF.">
+<meta name="theme-color" content="#0B1F3B">
+<link rel="icon" href="app/ikona-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--m:#0B1F3B;--m2:#16325c;--k:#F4F1EA;--s:#BFD3E6;--s2:#e4edf5;--b:#fff;--siva:#5b6677;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--k);color:var(--m);font:17px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:inherit}
+.ovoj{max-width:1180px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:10;background:rgba(11,31,59,.96);color:var(--k);backdrop-filter:blur(8px)}
+header .ovoj{display:flex;align-items:center;gap:16px;min-height:64px}
+.znak{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;text-decoration:none;flex:1}
+.znak img{width:34px;height:34px;border-radius:9px}
+header nav{display:flex;gap:4px;overflow-x:auto}
+header nav a{text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:10px;white-space:nowrap;color:var(--s)}
+header nav a:hover{color:var(--k);background:rgba(255,255,255,.08)}
+@media(max-width:760px){header nav .skrij-m{display:none}}
+.gumb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 24px;border-radius:16px;font-weight:700;font-size:17px;text-decoration:none;border:0}
+.gumb.svetel{background:var(--k);color:var(--m)}
+.gumb.temen{background:var(--m);color:var(--k)}
+.gumb.obroba{border:1.5px solid var(--s);color:var(--k)}
+.gumb:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+.junak{background:var(--m);color:var(--k);padding:56px 0 0;overflow:hidden;position:relative}
+.junak::before{content:"";position:absolute;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(191,211,230,.18),rgba(191,211,230,0) 70%);right:-120px;top:-80px}
+.junak .ovoj{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:end;position:relative}
+.junak h1{font-size:clamp(36px,5.4vw,58px);line-height:1.04;margin:0 0 18px;font-weight:800;letter-spacing:-.025em}
+.junak p.uvod{font-size:19px;color:var(--s);max-width:34em;margin:0 0 28px}
+.junak .gumbi{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.junak .tocke{display:flex;gap:10px 22px;flex-wrap:wrap;color:var(--s);font-size:15px;font-weight:600;padding-bottom:56px}
+.junak .tocke span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--s);margin-right:8px;vertical-align:middle}
+.telefoni{display:flex;justify-content:center;gap:18px;align-items:flex-end}
+.telefon{background:#0a1a32;border-radius:38px;padding:9px;box-shadow:0 30px 60px rgba(0,0,0,.35),inset 0 0 0 1.5px rgba(191,211,230,.25);flex:none}
+.telefon img{display:block;width:100%;height:auto;border-radius:30px}
+.telefoni .t1{width:min(46%,250px);transform:translateY(30px)}
+.telefoni .t2{width:min(50%,270px)}
+@media(max-width:860px){.junak .ovoj{grid-template-columns:1fr}.junak .tocke{padding-bottom:8px}.telefoni{margin-top:8px}}
+section{padding:80px 0}
+h2{font-size:clamp(30px,4vw,44px);line-height:1.08;margin:0 0 14px;font-weight:800;letter-spacing:-.02em}
+.podnaslov{font-size:19px;color:var(--siva);max-width:40em;margin:0 0 36px}
+.boli{background:var(--b)}
+.boli .ovoj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.stevilka{font-size:clamp(80px,12vw,150px);font-weight:800;line-height:.9;letter-spacing:-.04em}
+.vir{font-size:13.5px;color:var(--siva)}
+@media(max-width:760px){.boli .ovoj{grid-template-columns:1fr;gap:20px}}
+.koraki{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.korak{background:var(--b);border-radius:24px;padding:22px 22px 0;display:flex;flex-direction:column;overflow:hidden}
+.korak .st{width:44px;height:44px;border-radius:14px;background:var(--m);color:var(--k);display:grid;place-items:center;font-weight:800;font-size:19px;margin-bottom:14px}
+.korak h3{font-size:22px;margin:0 0 6px;line-height:1.2}
+.korak p{color:var(--siva);margin:0 0 20px}
+.korak .zaslon{margin-top:auto;background:var(--s2);margin-inline:-22px;padding:22px 22px 0;display:flex;justify-content:center}
+.korak .zaslon img{width:min(78%,240px);border-radius:26px 26px 0 0;box-shadow:0 -6px 24px rgba(11,31,59,.12);display:block;aspect-ratio:585/760;object-fit:cover;object-position:top}
+@media(max-width:860px){.koraki{grid-template-columns:1fr}}
+.temna{background:var(--m);color:var(--k)}
+.temna .podnaslov{color:var(--s)}
+.funkcije{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.funkcija{background:rgba(191,211,230,.08);border:1px solid rgba(191,211,230,.18);border-radius:20px;padding:20px}
+.funkcija svg{width:30px;height:30px;color:var(--s);margin-bottom:10px}
+.funkcija h3{font-size:18px;margin:0 0 4px;line-height:1.25}
+.funkcija p{color:var(--s);margin:0;font-size:15.5px}
+@media(max-width:960px){.funkcije{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.funkcije{grid-template-columns:1fr}}
+.navodila{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.karta{background:var(--b);border-radius:24px;padding:26px}
+.karta h3{font-size:22px;margin:0 0 12px}
+.karta ol{margin:0;padding:0;list-style:none;counter-reset:k}
+.karta li{counter-increment:k;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid #ece6da}
+.karta li:first-child{border-top:0}
+.karta li::before{content:counter(k);width:30px;height:30px;border-radius:10px;background:var(--s2);display:grid;place-items:center;font-weight:800;font-size:15px}
+.karta b{font-weight:700}
+@media(max-width:760px){.navodila{grid-template-columns:1fr}}
+.prvic{margin-top:22px;background:var(--s);border-radius:24px;padding:26px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.prvic h3{margin:0 0 6px;font-size:22px}
+.prvic p{margin:0}
+@media(max-width:760px){.prvic{grid-template-columns:1fr}}
+.vprasanja{max-width:820px}
+details{background:var(--b);border-radius:18px;margin-bottom:12px;padding:0 22px}
+summary{cursor:pointer;list-style:none;font-weight:700;font-size:18px;padding:20px 36px 20px 0;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:26px;font-weight:500;color:var(--m2)}
+details[open] summary::after{content:"−"}
+details p{margin:0 0 18px;color:#2d3a4f}
+.konec{background:var(--m);color:var(--k);text-align:center}
+.konec p{color:var(--s);font-size:19px;max-width:34em;margin:0 auto 28px}
+footer{background:#081629;color:var(--s);padding:28px 0;font-size:14px}
+footer .ovoj{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><div class="ovoj">
+  <a class="znak" href="#vrh"><img src="app/ikona-192.png" alt="">Dodatna dela</a>
+  <nav aria-label="Glavni meni"><a href="#kako" class="skrij-m">Kako deluje</a><a href="#navodila">Navodila</a><a href="#vprasanja" class="skrij-m">Vprašanja</a><a href="#kontakt">Kontakt</a></nav>
+</div></header>
+
+<main id="vrh">
+<section class="junak" style="padding-bottom:0">
+  <div class="ovoj">
+    <div>
+      <h1>Dodatno delo, podpisano še na gradbišču.</h1>
+      <p class="uvod">Zapišite, kaj je stranka dodatno naročila, fotografirajte in vpišite ceno. Stranka se podpiše s prstom na vašem telefonu in takoj dobi potrdilo v PDF. Brez prepirov ob računu.</p>
+      <div class="gumbi"><a class="gumb svetel" href="app/index.html">Odpri aplikacijo</a><a class="gumb obroba" href="#kako">Kako deluje</a></div>
+      <div class="tocke"><span>V slovenščini</span><span>Brez prijave</span><span>Deluje brez signala</span></div>
+    </div>
+    <div class="telefoni" aria-hidden="true">
+      <div class="telefon t1"><img src="slike/seznam.jpg" alt=""></div>
+      <div class="telefon t2"><img src="slike/podpis.jpg" alt=""></div>
+    </div>
+  </div>
+</section>
+
+<section class="boli">
+  <div class="ovoj">
+    <div><div class="stevilka">34 %</div><p class="vir">Delež obrtnikov, ki dodatnega dela, za katerega jih je stranka prosila, ne dobijo plačanega. Anketa Simply Business, Velika Britanija, 2026.</p></div>
+    <div>
+      <h2>„Saj ste rekli, da je to všteto.“</h2>
+      <p class="podnaslov" style="margin-bottom:0">Stranka na gradbišču reče „dajte še to“, dogovor je ustni, ob računu pa se nihče več ne spomni cene. Aplikacija iz ustnega dogovora v eni minuti naredi podpisan zapis s fotografijami, ki ga ima tudi stranka.</p>
+    </div>
+  </div>
+</section>
+
+<section id="kako">
+  <div class="ovoj">
+    <h2>Trije koraki, ena minuta</h2>
+    <p class="podnaslov">Vse, kar ste do zdaj pisali v zvezek ali na WhatsApp, je zdaj na enem mestu, urejeno po gradbiščih.</p>
+    <div class="koraki">
+      <div class="korak"><div class="st">1</div><h3>Zapišite in fotografirajte</h3><p>Izberete gradbišče, na kratko opišete delo, dodate fotografije in postavke s ceno. Datum in ura se vpišeta na fotografijo.</p><div class="zaslon"><img src="slike/seznam.jpg" alt="Seznam gradbišč z zneski dodatnih del"></div></div>
+      <div class="korak"><div class="st">2</div><h3>Stranka podpiše</h3><p>Telefon podate stranki. Vidi opis, fotografije in končno ceno, nato se podpiše s prstom.</p><div class="zaslon"><img src="slike/podpis.jpg" alt="Zaslon, kjer stranka pregleda ceno in se podpiše"></div></div>
+      <div class="korak"><div class="st">3</div><h3>Potrdilo odide takoj</h3><p>Nastane PDF z vašim logotipom, podpisom in fotografijami. Pošljete ga po Vibru, WhatsAppu ali e-pošti.</p><div class="zaslon"><img src="slike/potrdilo.jpg" alt="Podpisano potrdilo z gumbom za pošiljanje"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="temna">
+  <div class="ovoj">
+    <h2>Vse na enem mestu</h2>
+    <p class="podnaslov">Narejeno za delo na terenu: velike tipke, malo pisanja, nič nepotrebnega.</p>
+    <div class="funkcije">
+      <div class="funkcija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><h3>Gradbišča</h3><p>Za vsako stranko prvotna ponudba, dodatna dela in skupni znesek za račun.</p></div>
+      <div class="funkcija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><h3>Fotografije z datumom</h3><p>Datum in ura sta vpisana na sliko, kar je dober dokaz, kdaj je bilo delo narejeno.</p></div>
+      <div class="funkcija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><h3>Več postavk</h3><p>Material in delo posebej, tudi z minusom, če kaj iz ponudbe odpade.</p></div>
+      <div class="funkcija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg><h3>PDF z vašim logom</h3><p>Urejeno potrdilo s kontrolno kodo, ki pokaže, ali je kdo dokument spreminjal.</p></div>
+      <div class="funkcija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg><h3>Pregled meseca</h3><p>Koliko dodatnih del ste ta mesec potrdili s podpisom, in kaj še čaka.</p></div>
+      <div class="funkcija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg><h3>Izvoz za račun</h3><p>Seznam za Excel, ki ga pošljete računovodji ali prepišete v Minimax ali e-račune.</p></div>
+      <div class="funkcija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><path d="M3 3l18 18"/></svg><h3>Brez signala</h3><p>Deluje tudi v kleti ali na terenu. Internet rabite samo za pošiljanje.</p></div>
+      <div class="funkcija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><h3>Podatki ostanejo pri vas</h3><p>Brez prijave in gesel. Vse je shranjeno samo na vašem telefonu.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="navodila">
+  <div class="ovoj">
+    <h2>Kako jo dobite na telefon</h2>
+    <p class="podnaslov">Aplikacije ni treba iskati v trgovini. Odprete jo v brskalniku in dodate na začetni zaslon, kjer je potem kot vsaka druga aplikacija.</p>
+    <div class="navodila">
+      <div class="karta"><h3>iPhone</h3><ol>
+        <li><span>V <b>Safariju</b> odprite to stran in pritisnite <b>Odpri aplikacijo</b>.</span></li>
+        <li><span>Spodaj pritisnite gumb <b>Deli</b> (kvadrat s puščico navzgor).</span></li>
+        <li><span>Izberite <b>Dodaj na začetni zaslon</b> in potrdite z <b>Dodaj</b>.</span></li>
+      </ol></div>
+      <div class="karta"><h3>Android</h3><ol>
+        <li><span>V <b>Chromu</b> odprite to stran in pritisnite <b>Odpri aplikacijo</b>.</span></li>
+        <li><span>Desno zgoraj pritisnite <b>tri pike</b>.</span></li>
+        <li><span>Izberite <b>Namesti aplikacijo</b> ali <b>Dodaj na začetni zaslon</b>.</span></li>
+      </ol></div>
+    </div>
+    <div class="prvic">
+      <div><h3>Prvič v aplikaciji</h3><p>1. Pri ikoni osebe vpišete svoje podatke in po želji logotip. 2. Odprete gradbišče za stranko. 3. Ob naslednjem dodatnem delu pritisnete velik gumb <b>+</b> na sredini.</p></div>
+      <a class="gumb temen" href="app/index.html">Odpri aplikacijo</a>
+    </div>
+  </div>
+</section>
+
+<section id="vprasanja" style="padding-top:0">
+  <div class="ovoj">
+    <h2>Pogosta vprašanja</h2>
+    <div class="vprasanja">
+      <details><summary>Ali podpis na telefonu velja?</summary><p>Podpis s prstom je elektronski podpis, ki mu po evropski uredbi eIDAS ni mogoče odreči dokazne vrednosti samo zato, ker je elektronski. Je jasen dokaz, da se je stranka strinjala z delom in ceno, še posebej s fotografijami, časom in kopijo, ki jo stranka dobi takoj. Ni pa enak lastnoročnemu podpisu tam, kjer zakon izrecno zahteva pisno pogodbo (npr. gradbena pogodba za gradnjo objekta).</p></details>
+      <details><summary>Kje so shranjeni moji podatki?</summary><p>Samo na vašem telefonu. Ne potrebujete računa in nihče drug ne vidi vaših strank. Zato pa podatki izginejo, če izbrišete brskalnik ali izgubite telefon. Vsako potrdilo zato pošljite stranki in sebi, pa boste imeli kopijo.</p></details>
+      <details><summary>Ali aplikacija izdaja račune?</summary><p>Ne. Račun izdate kot do zdaj (Minimax, e-računi ali računovodja). Aplikacija vam da urejen seznam vseh potrjenih dodatnih del z zneski, ki ga izvozite v Excel.</p></details>
+      <details><summary>Ali potrebujem internet?</summary><p>Za zapis in podpis ne. Internet potrebujete samo, ko potrdilo pošiljate stranki.</p></details>
+      <details><summary>Kaj, če stranke ni na gradbišču?</summary><p>Zaenkrat se mora stranka podpisati na vašem telefonu. Podpis na daljavo prek povezave pripravljamo za naslednjo verzijo.</p></details>
+      <details><summary>Koliko stane?</summary><p>V času preizkusa je aplikacija brezplačna. Vaše mnenje nam pomaga, da jo naredimo tako, kot jo obrtniki res potrebujete.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="konec">
+  <div class="ovoj">
+    <h2>Naslednje dodatno delo naj bo plačano.</h2>
+    <p>Preizkusite aplikacijo na naslednjem gradbišču. Traja minuto, stranka pa ima potrdilo v roki, preden odidete.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="gumb svetel" href="app/index.html">Odpri aplikacijo</a><a class="gumb obroba" href="#kontakt">Brezplačen preizkus</a></div>
+  </div>
+</section>
+
+<section id="kontakt" style="padding:64px 0">
+  <div class="ovoj">
+    <div class="prvic" style="margin-top:0">
+      <div><h2 style="font-size:clamp(26px,3.4vw,36px)">Želite brezplačen preizkus?</h2><p>Pokličite ali pišite. Skupaj nastaviva aplikacijo na vašem telefonu, vi pa nam poveste, kaj bi izboljšali.</p></div>
+      <div style="display:grid;gap:10px">
+        <a class="gumb temen" href="tel:+38641896086">Pokličite: 041 896 086</a>
+        <a class="gumb temen" href="mailto:tiapilih23@gmail.com" style="background:var(--b);color:var(--m)">tiapilih23@gmail.com</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="ovoj"><span>Dodatna dela · aplikacija za slovenske obrtnike</span><span>041 896 086 · tiapilih23@gmail.com</span></div></footer>
+</body>
+</html>
