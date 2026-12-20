@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dodatna dela</title>
+<title>Črno na belem</title>
 <meta name="claude:search" content="Mobilna spletna aplikacija za obrtnike: gradbišča s strankami, dodatna dela s fotografijami, postavkami in ceno, podpis stranke s prstom in PDF potrdilo, ki ga pošlješ stranki. Ima mesečni pregled potrjenih zneskov in izvoz za račun. Temno modra in kremna barva, spodnji meni z velikim gumbom na sredini. Podobno kot digitalni delovni nalog ali aplikacija za naročila dodatnih del.">
 <meta name="theme-color" content="#0B1F3B">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Dodatna dela">
+<meta name="apple-mobile-web-app-title" content="Črno na belem">
 <link rel="apple-touch-icon" href="ikona-180.png">
 <link rel="icon" href="ikona-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -127,7 +127,7 @@ dialog p{font-size:17px;font-weight:600}
 </style>
 </head>
 <body>
-<header><div><button class="ikgumb skrij" id="gNazajH" type="button" aria-label="Nazaj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="naslov">Dodatna dela</h1><button class="ikgumb" id="gNastavitve" type="button" aria-label="Moji podatki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></div></header>
+<header><div><button class="ikgumb skrij" id="gNazajH" type="button" aria-label="Nazaj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="naslov">Črno na belem</h1><button class="ikgumb" id="gNastavitve" type="button" aria-label="Moji podatki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></div></header>
 <main id="vsebina"><p>Nalagam …</p></main>
 <div class="akcija skrij" id="akcija"></div>
 <nav id="meni"><div>
@@ -232,7 +232,7 @@ async function namesti(){
 
 /* ---------- gradbišča ---------- */
 function zaslonGradbisca(){
-  okvir({naslov:nast.podjetje||nast.ime||'Dodatna dela'});
+  okvir({naslov:nast.podjetje||nast.ime||'Črno na belem'});
   let h='';
   if(!trajno)h+='<div class="opozorilo">V tem predogledu se podatki ne shranijo trajno. V aplikaciji na telefonu se.</div>';
   h+=pasicaNamesti();
@@ -240,7 +240,7 @@ function zaslonGradbisca(){
   if(!grad.length){
     h+=`<div class="prazno"><svg viewBox="0 0 130 96" aria-hidden="true"><path d="M14 86V46l36-28 36 28v40z" fill="#fff" stroke="#0B1F3B" stroke-width="3" stroke-linejoin="round"/><rect x="40" y="58" width="20" height="28" fill="#BFD3E6"/><rect x="72" y="30" width="44" height="56" rx="6" fill="#fff" stroke="#0B1F3B" stroke-width="3"/><path d="M80 44h28M80 54h28M80 64h16" stroke="#BFD3E6" stroke-width="4" stroke-linecap="round"/><path d="M80 76c4-6 6 4 10-1s5 3 9 0" fill="none" stroke="#0B1F3B" stroke-width="2.5" stroke-linecap="round"/></svg><p><b>Še nimate gradbišča.</b></p><p>Za vsako stranko odprite gradbišče. Tam bodo vsa dodatna dela in skupni znesek za račun.</p></div>`;
     $('vsebina').innerHTML=h;vezNamesti();$('gUvod')&&($('gUvod').onclick=()=>pojdi('nastavitve'));
-    okvir({naslov:'Dodatna dela',akcija:`<button class="glavni" id="gNovoG" type="button">${IK.plus} Novo gradbišče</button>`,meni:false});
+    okvir({naslov:'Črno na belem',akcija:`<button class="glavni" id="gNovoG" type="button">${IK.plus} Novo gradbišče</button>`,meni:false});
     $('gNovoG').onclick=()=>pojdi('g-novo');return;
   }
   h+=`<div class="iskanje">${IK.isci}<input id="iskanje" type="search" placeholder="Išči stranko, naslov ali delo" autocomplete="off" aria-label="Iskanje"></div><div id="seznam"></div><button class="drugi" id="gNovoG" type="button" style="margin-top:6px">${IK.plus} Novo gradbišče</button>`;
@@ -526,7 +526,7 @@ async function pdf(d){
       if(k===1){y+=vis+6;k=0;vis=0}else k=1}
   }
   const n=doc.getNumberOfPages();
-  for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor('#BFD3E6');doc.line(L,286,R,286);pis('Dokument je bil podpisan na napravi izvajalca, kopijo prejme naročnik. Kontrolna koda: '+(d.zgoscena||'').slice(0,16).toUpperCase(),L,290.5,{s:7,c:'#5b6677'});pis(i+'/'+n,R,290.5,{s:7,c:'#5b6677',a:'right'})}
+  for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor('#BFD3E6');doc.line(L,286,R,286);pis('Podpisano na napravi izvajalca, kopijo prejme naročnik. Kontrolna koda: '+(d.zgoscena||'').slice(0,16).toUpperCase()+'  ·  Črno na belem, crnonabelem.si',L,290.5,{s:7,c:'#5b6677'});pis(i+'/'+n,R,290.5,{s:7,c:'#5b6677',a:'right'})}
   return doc.output('blob');
 }
 async function posljiPdf(d,deli){
