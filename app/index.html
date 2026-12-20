@@ -170,6 +170,8 @@ const ENOTE=['kos','pavšal','m²','m','m³','ura','kg','kpl'];
 const DDV=[['0','Brez DDV'],['22','22 % DDV'],['9.5','9,5 % DDV']];
 const gOf=d=>grad.find(g=>g.id===d.gradbisceId);
 const delaG=g=>dela.filter(d=>d.gradbisceId===g.id);
+const izv=d=>d.izvajalec&&(d.izvajalec.ime||d.izvajalec.podjetje)?d.izvajalec:nast;
+let vrniPo=null;
 const strankaDela=d=>d.podpis&&d.stranka?d.stranka:(gOf(d)||{});
 
 /* ---------- okvir ---------- */
@@ -309,6 +311,7 @@ function zaslonDelo(d){
     d.postavke=d.postavke.filter(p=>p.naziv.trim()||st(p.cena));if(!d.postavke.length)d.postavke=[{naziv:'',kolicina:'1',enota:'kos',cena:''}];
     if(!d.opis.trim()&&!d.postavke.some(p=>p.naziv.trim())){postavke();return sporocilo('Na kratko opišite, kaj je bilo naročeno.')}
     if(!izracun(d).osnova){postavke();return sporocilo('Vpišite ceno.')}
+    if(!nast.ime&&!nast.podjetje){clearTimeout(cas);await put('dela',d);vrniPo='podpis-'+d.id;sporocilo('Najprej vpišite svoje podatke, da bodo na potrdilu.');return pojdi('nastavitve')}
     clearTimeout(cas);await put('dela',d);history.pushState(null,'','#podpis-'+d.id);izris()};
 }
 
@@ -418,7 +421,7 @@ function zaslonNastavitve(){
   $('gShraniN').onclick=async()=>{
     Object.assign(nast,{logo,ime:$('nIme').value.trim(),podjetje:$('nPodjetje').value.trim(),naslov:$('nNaslov').value.trim(),davcna:$('nDavcna').value.trim(),telefon:$('nTel').value.trim(),email:$('nEmail').value.trim()});
     if(!nast.ime&&!nast.podjetje)return sporocilo('Vpišite vsaj ime ali ime podjetja.');
-    await pisiNast();sporocilo('Shranjeno.');pojdi('gradbisca')};
+    await pisiNast();sporocilo('Shranjeno.');const v=vrniPo;vrniPo=null;pojdi(v||'gradbisca')};
 }
 function logoIz(f){return new Promise((r,x)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const k=Math.min(1,400/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.9))};i.onerror=()=>{URL.revokeObjectURL(u);x()};i.src=u})}
 
@@ -429,7 +432,7 @@ async function pdf(d){
   if(!window.PISAVA_NAVADNA)await naloziSkripto('pisave.js');
   const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
   doc.addFileToVFS('n.ttf',window.PISAVA_NAVADNA);doc.addFont('n.ttf','D','normal');doc.addFileToVFS('b.ttf',window.PISAVA_KREPKA);doc.addFont('b.ttf','D','bold');
-  const W=210,L=16,R=W-16,M='#0B1F3B',iz=d.izvajalec||nast,s=strankaDela(d),z=izracun(d);let y;
+  const W=210,L=16,R=W-16,M='#0B1F3B',iz=izv(d),s=strankaDela(d),z=izracun(d);let y;
   const pis=(t,x,yy,o={})=>{doc.setFont('D',o.b?'bold':'normal');doc.setFontSize(o.s||10);doc.setTextColor(o.c||M);doc.text(String(t),x,yy,o.a?{align:o.a}:undefined)};
   const nova=()=>{doc.addPage();y=20};
   const prostor=h=>{if(y+h>280)nova()};
@@ -480,7 +483,7 @@ async function posljiPdf(d,deli){
   let blob;try{blob=await pdf(d)}catch(e){console.error(e);return sporocilo('PDF-ja ni bilo mogoče pripraviti.')}
   const ime='Potrdilo-dodatno-delo-'+d.stevilka+'.pdf';
   const file=new File([blob],ime,{type:'application/pdf'});
-  const iz=d.izvajalec||nast;
+  const iz=izv(d);
   if(deli&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Potrdilo o dodatnem delu '+d.stevilka,text:'Pozdravljeni, v prilogi je potrdilo o dodatnem delu, ki ste ga podpisali. Lep pozdrav, '+(iz.podjetje||iz.ime||'')});return}catch(e){if(e.name==='AbortError')return}}
   await prenesi(ime,blob);
   if(deli)sporocilo('PDF je shranjen. Pošljite ga stranki kot prilogo.');
