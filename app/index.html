@@ -183,6 +183,9 @@ const gOf=d=>grad.find(g=>g.id===d.gradbisceId);
 const delaG=g=>dela.filter(d=>d.gradbisceId===g.id);
 const izv=d=>d.izvajalec&&(d.izvajalec.ime||d.izvajalec.podjetje)?d.izvajalec:nast;
 let vrniPo=null;
+/* davčna številka: 8 števk, kontrolna števka (modul 11) */
+function davcnaOk(v){v=String(v||'').replace(/\s/g,'').toUpperCase().replace(/^SI/,'');if(!v)return true;if(!/^[1-9]\d{7}$/.test(v))return false;const s=[...v.slice(0,7)].reduce((a,c,i)=>a+(+c)*(8-i),0);return String(((-s%11)+11)%11%10)===v[7]}
+function vezDavcna(id){const e=$(id);const m=document.createElement('p');m.className='majhno';m.style.cssText='color:var(--rdec);margin:4px 0 0;font-weight:600';e.after(m);const p=()=>{const v=e.value.replace(/\s/g,'').replace(/^SI/i,'');const ok=davcnaOk(e.value);m.textContent=ok?'':(v.length<8?'Davčna ima 8 števk.':'Ta davčna številka ni pravilna. Preverite števke.');e.style.borderColor=ok?'':'var(--rdec)';};e.addEventListener('input',p);e.addEventListener('blur',p);if(e.value)p()}
 const dl=(id,vals)=>`<datalist id="${id}">${[...new Set(vals.map(v=>String(v||'').trim()).filter(Boolean))].slice(0,300).map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;
 const prejsnjePostavke=()=>{const m=new Map();[...dela].sort((a,b)=>a.ustvarjeno-b.ustvarjeno).forEach(d=>(d.postavke||[]).forEach(p=>{const k=(p.naziv||'').trim();if(k&&st(p.cena))m.set(k.toLowerCase(),{naziv:k,enota:p.enota,cena:p.cena})}));return m};
 const strankaDela=d=>d.podpis&&d.stranka?d.stranka:(gOf(d)||{});
@@ -288,8 +291,10 @@ function zaslonUrediG(g){
   <label for="gPonudba">Znesek prvotne ponudbe (€), ni obvezno</label><input id="gPonudba" inputmode="decimal" placeholder="npr. 2.400" value="${esc(g.ponudba)}">
   <p class="majhno" style="margin-top:6px">Tako vidite, koliko je skupaj s ponudbo in dodatnimi deli.</p>
   ${nov?'':'<button class="tekst" id="gIzbrisiG" type="button" style="color:var(--rdec);margin-top:14px">Izbriši gradbišče</button>'}`;
+  vezDavcna('gDavcna');
   $('gShraniG').onclick=async()=>{
     const ime=$('gIme').value.trim();if(!ime)return sporocilo('Vpišite ime stranke.');
+    if(!davcnaOk($('gDavcna').value)&&!await vprasaj('Davčna številka stranke ni pravilna. Vseeno shranim?','Shrani'))return $('gDavcna').focus();
     Object.assign(g,{ime,naslov:$('gNaslov').value.trim(),telefon:$('gTel').value.trim(),email:$('gEmail').value.trim(),davcna:$('gDavcna').value.trim(),ponudba:$('gPonudba').value.replace(/\./g,'').trim()});
     await put('gradbisca',g);if(nov){grad.push(g);if(history.state?.izNovo)return novoDelo(g,true)}
     history.replaceState(null,'','#g-'+g.id);izris();
@@ -462,7 +467,9 @@ function zaslonNastavitve(){
   <div class="mreza2"><div><label for="nTel">Telefon</label><input id="nTel" type="tel" autocomplete="tel" value="${esc(nast.telefon)}"></div><div><label for="nEmail">E-pošta</label><input id="nEmail" type="email" autocomplete="email" value="${esc(nast.email)}"></div></div>`;
   $('nLogo').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{logo=await logoIz(f);$('logoImg').src=logo;$('logoImg').classList.remove('skrij')}catch(er){sporocilo('Slike ni bilo mogoče odpreti.')}};
   $('gBrezLoga')&&($('gBrezLoga').onclick=()=>{logo='';$('logoImg').classList.add('skrij')});
+  vezDavcna('nDavcna');
   $('gShraniN').onclick=async()=>{
+    if(!davcnaOk($('nDavcna').value)&&!await vprasaj('Vaša davčna številka ni pravilna. Vseeno shranim?','Shrani'))return $('nDavcna').focus();
     Object.assign(nast,{logo,ime:$('nIme').value.trim(),podjetje:$('nPodjetje').value.trim(),naslov:$('nNaslov').value.trim(),davcna:$('nDavcna').value.trim(),telefon:$('nTel').value.trim(),email:$('nEmail').value.trim()});
     if(!nast.ime&&!nast.podjetje)return sporocilo('Vpišite vsaj ime ali ime podjetja.');
     await pisiNast();sporocilo('Shranjeno.');const v=vrniPo;vrniPo=null;pojdi(v||'gradbisca')};
