@@ -202,12 +202,18 @@ const jeIos=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(
 const skritoNamesti=()=>{try{return localStorage.getItem('skrijNamesti')==='1'}catch(e){return false}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();namestitev=e;if(!location.hash||/gradbisca/.test(location.hash))izris()});
 addEventListener('appinstalled',()=>{namestitev=null;sporocilo('Aplikacija je na začetnem zaslonu.');izris()});
-function pasicaNamesti(){if(jeNamescena()||skritoNamesti()||window.claude)return'';return`<div class="namesti"><img src="ikona-192.png" alt=""><div><b>Dodajte na začetni zaslon</b><span class="majhno">Da je vedno pri roki.</span></div><button class="glavni" id="gNamesti" type="button">${namestitev?'Namesti':'Kako?'}</button><button class="x" id="gSkrijN" type="button" aria-label="Skrij">×</button></div>`}
+function pasicaNamesti(){if(jeNamescena()||skritoNamesti()||window.claude)return'';return`<div class="namesti"><img src="ikona-192.png" alt=""><div><b>Dodajte na začetni zaslon</b><span class="majhno">Da je vedno pri roki.</span></div><button class="glavni" id="gNamesti" type="button">${namestitev?'Namesti':'Namesti'}</button><button class="x" id="gSkrijN" type="button" aria-label="Skrij">×</button></div>`}
 function vezNamesti(){$('gNamesti')&&($('gNamesti').onclick=namesti);$('gSkrijN')&&($('gSkrijN').onclick=()=>{try{localStorage.setItem('skrijNamesti','1')}catch(e){}izris()})}
 async function namesti(){
   if(namestitev){namestitev.prompt();try{await namestitev.userChoice}catch(e){}namestitev=null;return izris()}
-  const ios=jeIos(),safari=ios&&!/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
-  $('dnVsebina').innerHTML=ios?`<h2>Dodajte na iPhone</h2>${safari?'':'<p class="opozorilo">To stran najprej odprite v <b>Safariju</b>.</p>'}<ol><li>Spodaj pritisnite <b>Deli</b> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-4px"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg> (kvadrat s puščico).</li><li>Podrsajte navzdol in izberite <b>Dodaj na začetni zaslon</b>.</li><li>Zgoraj desno pritisnite <b>Dodaj</b>.</li></ol><p class="majhno">Ikona se pojavi med vašimi aplikacijami.</p>`
+  const ua=navigator.userAgent,ios=jeIos(),chrome=/CriOS/.test(ua),vAplikaciji=ios&&(!/Safari\//.test(ua)||/FBAN|FBAV|Instagram|Line\/|Viber|WhatsApp|Snapchat|TikTok|musical_ly|BytedanceWebview/i.test(ua))&&!chrome;
+  const url=location.href.split('#')[0]+'#namesti';
+  if(vAplikaciji){
+    $('dnVsebina').innerHTML=`<h2>Odprite v Safariju</h2><p>Stran je odprta znotraj druge aplikacije (npr. Viber, Messenger, Instagram). Na začetni zaslon jo lahko dodate samo iz <b>Safarija</b>.</p><a class="glavni" id="gSafari" href="x-safari-${esc(url)}" style="text-decoration:none">Odpri v Safariju</a><p class="majhno" style="margin-top:12px">Če gumb ne deluje: pritisnite <b>tri pike</b> ali <b>Deli</b> zgoraj ali spodaj in izberite <b>Odpri v Safariju</b> (ali <b>Odpri v brskalniku</b>). Lahko pa kopirate povezavo in jo prilepite v Safari.</p><button class="drugi" id="gKopiraj" type="button">Kopiraj povezavo</button>`;
+    $('gKopiraj').onclick=async()=>{try{await navigator.clipboard.writeText(url);sporocilo('Povezava kopirana. Prilepite jo v Safari.')}catch(e){sporocilo(url)}};
+    $('dnZapri').onclick=()=>$('dNavodila').close();return $('dNavodila').showModal();
+  }
+  $('dnVsebina').innerHTML=ios?`<h2>Dodajte na iPhone</h2><ol><li>${chrome?'Zgoraj desno v naslovni vrstici':'Spodaj'} pritisnite <b>Deli</b> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-4px"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg> (kvadrat s puščico).</li><li>Podrsajte navzdol in izberite <b>Dodaj na začetni zaslon</b>.</li><li>Zgoraj desno pritisnite <b>Dodaj</b>.</li></ol><p class="majhno">Ikona se pojavi med vašimi aplikacijami.</p>`
   :`<h2>Dodajte na telefon</h2><ol><li>V <b>Chromu</b> desno zgoraj pritisnite <b>tri pike</b>.</li><li>Izberite <b>Namesti aplikacijo</b> ali <b>Dodaj na začetni zaslon</b>.</li><li>Potrdite z <b>Namesti</b>.</li></ol><p class="majhno">Ikona se pojavi med vašimi aplikacijami.</p>`;
   $('dnZapri').onclick=()=>$('dNavodila').close();$('dNavodila').showModal();
 }
