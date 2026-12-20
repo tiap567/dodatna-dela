@@ -7,6 +7,9 @@
 <meta name="claude:search" content="Mobilna spletna aplikacija za obrtnike: gradbišča s strankami, dodatna dela s fotografijami, postavkami in ceno, podpis stranke s prstom in PDF potrdilo, ki ga pošlješ stranki. Ima mesečni pregled potrjenih zneskov in izvoz za račun. Temno modra in kremna barva, spodnji meni z velikim gumbom na sredini. Podobno kot digitalni delovni nalog ali aplikacija za naročila dodatnih del.">
 <meta name="theme-color" content="#0B1F3B">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dodatna dela">
 <link rel="apple-touch-icon" href="ikona-180.png">
 <link rel="icon" href="ikona-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -215,12 +218,12 @@ async function namesti(){
   }
   const deli='<b>Deli</b> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-4px"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
   const drug=ios&&!/Version\/[\d.]+.*Safari\//.test(ua)?(/FxiOS/.test(ua)?'Firefox':/EdgiOS/.test(ua)?'Edge':chrome?'Chrome':'drug brskalnik'):'';
-  const konec='<li>Izberite <b>Dodaj na začetni zaslon</b> (če ga ne vidite, podrsajte navzdol).</li><li>Pritisnite <b>Dodaj</b>.</li></ol><p class="majhno">Ikona se pojavi med vašimi aplikacijami. Od takrat aplikacijo odpirate z ikono, to okence pa se ne kaže več.</p>';
+  const konec='<li>Izberite <b>Dodaj na začetni zaslon</b> (če ga ne vidite, podrsajte navzdol).</li><li>Pritisnite <b>Dodaj</b>.</li></ol><p class="majhno">Ikona se pojavi med vašimi aplikacijami. Od takrat aplikacijo odpirate z ikono, to okence pa se ne kaže več.</p><p class="opozorilo" style="margin-top:10px"><b>Že imate aplikacijo?</b> Odprite jo z ikone na začetnem zaslonu.</p>';
   $('dnVsebina').innerHTML=!ios
-    ?`<h2>Dodajte na telefon</h2><ol><li>V <b>Chromu</b> desno zgoraj pritisnite <b>tri pike</b> ⋮.</li><li>Izberite <b>Namesti aplikacijo</b> ali <b>Dodaj na začetni zaslon</b>.</li><li>Potrdite z <b>Namesti</b>.</li></ol><p class="majhno">Ikona se pojavi med vašimi aplikacijami.</p>`
+    ?`<h2>Dodajte na telefon</h2><ol><li>V <b>Chromu</b> desno zgoraj pritisnite <b>tri pike</b> ⋮.</li><li>Izberite <b>Namesti aplikacijo</b> ali <b>Dodaj na začetni zaslon</b>.</li><li>Potrdite z <b>Namesti</b>.</li></ol><p class="majhno">Ikona se pojavi med vašimi aplikacijami.</p><p class="opozorilo" style="margin-top:10px"><b>Že imate aplikacijo?</b> Odprite jo z ikone na začetnem zaslonu.</p>`
     :drug?`<h2>Dodajte na iPhone</h2><p class="majhno">Uporabljate ${drug}.</p><ol><li>Pritisnite meni <b>${/FxiOS|EdgiOS/.test(ua)?'≡ (tri črte) spodaj desno':'⋯ ali ≡'}</b>${chrome?' ali '+deli+' zgoraj desno':''}.</li><li>Izberite ${deli}.</li>${konec}<p class="majhno" style="margin-top:10px">Ne najdete? Odprite stran v Safariju:</p><a class="drugi" href="x-safari-${esc(url)}" style="text-decoration:none">Odpri v Safariju</a>`
     :`<h2>Dodajte na iPhone</h2><ol><li>Pritisnite ${deli} spodaj ali zgoraj. Če ga ne vidite, najprej pritisnite <b>⋯</b> (tri pike) ob naslovni vrstici.</li>${konec}`;
-  $('dnZapri').onclick=()=>$('dNavodila').close();$('dNavodila').showModal();
+  $('dnZapri').onclick=()=>{$('dNavodila').close();try{localStorage.setItem('skrijNamesti','1')}catch(e){}izris()};$('dNavodila').showModal();
 }
 
 /* ---------- gradbišča ---------- */
@@ -547,7 +550,7 @@ function izris(){
   window.scrollTo(0,0);
   const h=location.hash.slice(1)||'gradbisca';
   let m;
-  if(h==='namesti'){history.replaceState(null,'','#gradbisca');zaslonGradbisca();if(!jeNamescena())setTimeout(namesti,300);return}
+  if(h==='namesti'){history.replaceState(null,'','#gradbisca');return zaslonGradbisca()}
   if(h==='nastavitve')return zaslonNastavitve();
   if(h==='pregled')return zaslonPregled();
   if(h==='novo')return zaslonNovo();
