@@ -248,19 +248,19 @@ async function namesti(){
 /* ---------- uvodna navodila ---------- */
 const UVOD=[
  ['Dobrodošli v Črno na belem','Vsako dodatno delo zapišete v minuti, stranka ga potrdi s podpisom, potrdilo pa dobi takoj.','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h4"/></svg>'],
- ['1. Odprite gradbišče','Za vsako stranko enkrat: ime, naslov in po želji znesek prvotne ponudbe.','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>'],
- ['2. Zapišite dodatno delo','Pritisnite velik gumb + spodaj. Opišite delo, fotografirajte in vpišite ceno.','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'],
- ['3. Stranka se podpiše','Telefon podajte stranki. Pregleda delo in ceno ter se podpiše s prstom.','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 17c3-6 5 2 8-2s4 3 7-1"/><path d="M3 21h18"/></svg>'],
- ['4. Pošljite potrdilo','Z enim gumbom pošljete PDF po Vibru, WhatsAppu ali e-pošti. Vse ostane tudi pri vas.','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M22 3L11 13M22 3l-7 18-4-8-8-4z"/></svg>']];
+ ['1. Vpišite svoje podatke','Samo enkrat: ime, podjetje, davčna in po želji logotip. Izpišejo se na vsakem potrdilu.','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'],
+ ['2. Odprite gradbišče','Za vsako stranko enkrat: ime, naslov in po želji znesek prvotne ponudbe.','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>'],
+ ['3. Zapišite dodatno delo','Pritisnite velik gumb + spodaj. Opišite delo, fotografirajte in vpišite ceno.','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'],
+ ['4. Podpis in potrdilo','Stranka se podpiše s prstom na vašem telefonu. PDF potrdilo ji pošljete po Vibru, WhatsAppu ali e-pošti.','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 17c3-6 5 2 8-2s4 3 7-1"/><path d="M3 21h18"/></svg>']];
 function pokaziUvod(){
   if($('uvod'))return;
   const e=document.createElement('div');e.className='uvod';e.id='uvod';e.setAttribute('role','dialog');e.setAttribute('aria-label','Navodila');
   e.innerHTML=`<div class="vrh"><button type="button" id="uPreskoci">Preskoči</button></div><div class="trak" id="uTrak">${UVOD.map(([h,p,ik])=>`<section class="stran"><div class="slika">${ik}</div><h2>${h}</h2><p>${p}</p></section>`).join('')}</div><div class="pike">${UVOD.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><div class="dno"><button class="glavni" type="button" id="uNaprej">Naprej</button></div>`;
   document.body.appendChild(e);
   const t=$('uTrak'),pike=[...e.querySelectorAll('.pike i')];let i=0;
-  const konec=()=>{try{localStorage.setItem('uvodVidel','1')}catch(x){}e.remove()};
+  const konec=()=>{try{localStorage.setItem('uvodVidel','1')}catch(x){}e.remove();if(!nast.ime&&!nast.podjetje)pojdi('nastavitve')};
   const pojdiNa=n=>t.scrollTo({left:n*t.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-  t.addEventListener('scroll',()=>{i=Math.round(t.scrollLeft/t.clientWidth);pike.forEach((p,k)=>p.classList.toggle('on',k===i));$('uNaprej').textContent=i===UVOD.length-1?'Začnimo':'Naprej'},{passive:true});
+  t.addEventListener('scroll',()=>{i=Math.round(t.scrollLeft/t.clientWidth);pike.forEach((p,k)=>p.classList.toggle('on',k===i));$('uNaprej').textContent=i===UVOD.length-1?(nast.ime||nast.podjetje?'Začnimo':'Začnimo: vpišite svoje podatke'):'Naprej'},{passive:true});
   $('uNaprej').onclick=()=>i<UVOD.length-1?pojdiNa(i+1):konec();
   $('uPreskoci').onclick=konec;
   e.addEventListener('keydown',x=>{if(x.key==='ArrowRight')pojdiNa(Math.min(i+1,UVOD.length-1));if(x.key==='ArrowLeft')pojdiNa(Math.max(i-1,0));if(x.key==='Escape')konec()});
