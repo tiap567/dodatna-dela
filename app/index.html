@@ -198,6 +198,8 @@ const gOf=d=>grad.find(g=>g.id===d.gradbisceId);
 const delaG=g=>dela.filter(d=>d.gradbisceId===g.id);
 const izv=d=>d.izvajalec&&(d.izvajalec.ime||d.izvajalec.podjetje)?d.izvajalec:nast;
 let vrniPo=null;
+const MNENJE='mailto:tiapilih23@gmail.com?subject='+encodeURIComponent('Mnenje o aplikaciji Črno na belem')+'&body='+encodeURIComponent('Pozdravljeni,\n\nkaj mi je všeč:\n\nkaj me moti ali bi spremenil:\n\n');
+const gumbMnenje=()=>`<div class="namesti" style="margin-top:22px;background:var(--b);box-shadow:var(--sen)"><div><b>Kaj bi izboljšali?</b><span class="majhno">Vsak predlog prebere avtorica aplikacije. Pišete na tiapilih23@gmail.com.</span></div><a class="glavni" href="${MNENJE}" style="width:auto;min-height:44px;font-size:15px;padding:0 14px;box-shadow:none;text-decoration:none">Pošlji mnenje</a></div>`;
 /* davčna številka: 8 števk, kontrolna števka (modul 11) */
 function davcnaOk(v){v=String(v||'').replace(/\s/g,'').toUpperCase().replace(/^SI/,'');if(!v)return true;if(!/^[1-9]\d{7}$/.test(v))return false;const s=[...v.slice(0,7)].reduce((a,c,i)=>a+(+c)*(8-i),0);return String(((-s%11)+11)%11%10)===v[7]}
 function vezDavcna(id){const e=$(id);const m=document.createElement('p');m.className='majhno';m.style.cssText='color:var(--rdec);margin:4px 0 0;font-weight:600';e.after(m);const p=()=>{const v=e.value.replace(/\s/g,'').replace(/^SI/i,'');const ok=davcnaOk(e.value);m.textContent=ok?'':(v.length<8?'Davčna ima 8 števk.':'Ta davčna številka ni pravilna. Preverite števke.');e.style.borderColor=ok?'':'var(--rdec)';};e.addEventListener('input',p);e.addEventListener('blur',p);if(e.value)p()}
@@ -484,7 +486,7 @@ function zaslonPregled(){
   <h3>Zadnjih 6 mesecev</h3>
   <div class="povzetek"><div class="stolpci">${meseci.map((x,i)=>`<div class="${i===5?'ta':''}">${x.v?`<b>${eurK(x.v)}</b>`:''}<i style="height:${Math.round(x.v/max*100)}%"></i><span style="margin-top:4px">${KRATKO[x.m.getMonth()]}</span></div>`).join('')}</div></div>
   ${cak.length?`<h3>Čaka na podpis (${cak.length})</h3>${cak.map(d=>`<button class="kartica" type="button" data-id="${esc(d.id)}"><div class="ime" style="font-size:16px">${esc((gOf(d)||{}).ime||'')}</div><div class="spd"><span class="znesek" style="font-size:17px">${eur(izracun(d).skupaj)}</span><span class="znacka cak">Čaka na podpis</span></div></button>`).join('')}`:''}
-  ${dela.length?`<button class="drugi" id="gCsv" type="button" style="margin-top:12px">Izvozi vsa dela za račun (Excel)</button><p class="majhno" style="margin-top:6px">Datoteko lahko pošljete računovodji ali jo odprete v Excelu.</p>`:''}`;
+  ${dela.length?`<button class="drugi" id="gCsv" type="button" style="margin-top:12px">Izvozi vsa dela za račun (Excel)</button><p class="majhno" style="margin-top:6px">Datoteko lahko pošljete računovodji ali jo odprete v Excelu.</p>`:''}${gumbMnenje()}`;
   $('mPrej').onclick=()=>{mesecOff--;zaslonPregled()};$('mNasl').onclick=()=>{if(mesecOff<0){mesecOff++;zaslonPregled()}};
   document.querySelectorAll('.kartica').forEach(b=>b.onclick=()=>pojdi('delo-'+b.dataset.id));
   $('gCsv')&&($('gCsv').onclick=()=>izvoziCsv(dela,'vse'));
@@ -502,7 +504,7 @@ function zaslonNastavitve(){
   <label for="nNaslov">Naslov podjetja</label><input id="nNaslov" autocomplete="street-address" value="${esc(nast.naslov)}">
   <label for="nDavcna">Davčna številka</label><input id="nDavcna" inputmode="numeric" value="${esc(nast.davcna)}">
   <div class="mreza2"><div><label for="nTel">Telefon</label><input id="nTel" type="tel" autocomplete="tel" value="${esc(nast.telefon)}"></div><div><label for="nEmail">E-pošta</label><input id="nEmail" type="email" autocomplete="email" value="${esc(nast.email)}"></div></div>
-  <button class="drugi" id="gUvodN" type="button" style="margin-top:22px">Pokaži navodila za uporabo</button>`;
+  <button class="drugi" id="gUvodN" type="button" style="margin-top:22px">Pokaži navodila za uporabo</button>${gumbMnenje()}`;
   $('gUvodN').onclick=pokaziUvod;
   $('nLogo').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{logo=await logoIz(f);$('logoImg').src=logo;$('logoImg').classList.remove('skrij')}catch(er){sporocilo('Slike ni bilo mogoče odpreti.')}};
   $('gBrezLoga')&&($('gBrezLoga').onclick=()=>{logo='';$('logoImg').classList.add('skrij')});
