@@ -197,7 +197,7 @@ const DDV=[['0','Brez DDV'],['22','22 % DDV'],['9.5','9,5 % DDV']];
 const gOf=d=>grad.find(g=>g.id===d.gradbisceId);
 const delaG=g=>dela.filter(d=>d.gradbisceId===g.id);
 const izv=d=>d.izvajalec&&(d.izvajalec.ime||d.izvajalec.podjetje)?d.izvajalec:nast;
-let vrniPo=null;
+let vrniPo=null,varujIzhod=null;
 const MNENJE='mailto:tiapilih23@gmail.com?subject='+encodeURIComponent('Mnenje o aplikaciji Črno na belem')+'&body='+encodeURIComponent('Pozdravljeni,\n\nkaj mi je všeč:\n\nkaj me moti ali bi spremenil:\n\n');
 const gumbMnenje=()=>`<div class="namesti" style="margin-top:22px;background:var(--b);box-shadow:var(--sen)"><div><b>Kaj bi izboljšali?</b><span class="majhno">Vsak predlog prebere avtorica aplikacije. Pišete na tiapilih23@gmail.com.</span></div><a class="glavni" href="${MNENJE}" style="width:auto;min-height:44px;font-size:15px;padding:0 14px;box-shadow:none;text-decoration:none">Pošlji mnenje</a></div>`;
 /* davčna številka: 8 števk, kontrolna števka (modul 11) */
@@ -208,9 +208,10 @@ const prejsnjePostavke=()=>{const m=new Map();[...dela].sort((a,b)=>a.ustvarjeno
 const strankaDela=d=>d.podpis&&d.stranka?d.stranka:(gOf(d)||{});
 
 /* ---------- okvir ---------- */
-function okvir({naslov:t,nazaj,meni=true,akcija}){
+function okvir({naslov:t,nazaj,meni=true,akcija,varuj}){
+  varujIzhod=varuj||null;
   $('naslov').textContent=t;
-  $('gNazajH').classList.toggle('skrij',!nazaj);$('gNazajH').onclick=()=>pojdi(nazaj);
+  $('gNazajH').classList.toggle('skrij',!nazaj);$('gNazajH').onclick=async()=>{if(varujIzhod&&varujIzhod()&&!await vprasaj('Potrdila še niste poslali stranki ali shranili. Res zapustim? Kasneje ga najdete pri gradbišču.','Zapusti'))return;pojdi(nazaj)};
   $('meni').classList.toggle('skrij',!meni);
   const h=location.hash.slice(1)||'gradbisca';
   $('mGradbisca').classList.toggle('aktiven',/^(gradbisca|g-)/.test(h));$('mPregled').classList.toggle('aktiven',h==='pregled');
@@ -309,7 +310,7 @@ function zaslonGradbisce(g){
     <div><span>Skupaj za račun</span><span>${eur(st(g.ponudba)+vd)}</span></div>
   </div>
   <h3>Dodatna dela</h3>
-  ${dd.length?dd.map(d=>`<button class="kartica" type="button" data-id="${esc(d.id)}"><div class="zg"><span>št. ${esc(d.stevilka)}</span><span>${dan(d.podpis?.cas||d.ustvarjeno)}</span></div><div class="opis" style="color:var(--t);font-weight:600;font-size:16px">${esc(d.opis||(d.postavke||[]).map(p=>p.naziv).filter(Boolean).join(', ')||'Brez opisa')}</div><div class="spd"><span class="znesek">${eur(izracun(d).skupaj)}</span><span class="znacka ${d.podpis?'ok':'cak'}">${d.podpis?'Podpisano':'Čaka na podpis'}</span></div></button>`).join(''):'<p class="majhno">Še ni dodatnih del. Ko stranka naroči kaj, česar ni bilo v ponudbi, pritisnite spodnji gumb.</p>'}
+  ${dd.length?dd.map(d=>`<button class="kartica" type="button" data-id="${esc(d.id)}"><div class="zg"><span>št. ${esc(d.stevilka)}</span><span>${dan(d.podpis?.cas||d.ustvarjeno)}</span></div><div class="opis" style="color:var(--t);font-weight:600;font-size:16px">${esc(d.opis||(d.postavke||[]).map(p=>p.naziv).filter(Boolean).join(', ')||'Brez opisa')}</div><div class="spd"><span class="znesek">${eur(izracun(d).skupaj)}</span><span class="znacka ${d.podpis?(d.poslano?'ok':'cak'):'cak'}">${d.podpis?(d.poslano?'Podpisano':'Podpisano, ni poslano'):'Čaka na podpis'}</span></div></button>`).join(''):'<p class="majhno">Še ni dodatnih del. Ko stranka naroči kaj, česar ni bilo v ponudbi, pritisnite spodnji gumb.</p>'}
   <div class="vrsta" style="margin-top:8px"><button class="drugi" id="gUrediG" type="button">Uredi stranko</button>${dd.length?'<button class="drugi" id="gCsv" type="button">Izvoz za račun</button>':''}</div>`;
   document.querySelectorAll('.kartica').forEach(b=>b.onclick=()=>{const d=dela.find(x=>x.id===b.dataset.id);pojdi((d.podpis?'potrdilo-':'delo-')+d.id)});
   $('gUrediG').onclick=()=>pojdi('g-uredi-'+g.id);
@@ -450,9 +451,9 @@ function obreziPodpis(cv){const c=cv.getContext('2d'),w=cv.width,h=cv.height,p=c
 
 function zaslonPotrdilo(d){
   const s=strankaDela(d),z=izracun(d);
-  okvir({naslov:'Potrdilo št. '+d.stevilka,nazaj:'g-'+d.gradbisceId,meni:false,akcija:'<button class="glavni" id="gDeli" type="button">Pošlji potrdilo stranki</button>'});
+  okvir({naslov:'Potrdilo št. '+d.stevilka,nazaj:'g-'+d.gradbisceId,varuj:()=>!d.poslano,meni:false,akcija:'<button class="glavni" id="gDeli" type="button">Pošlji potrdilo stranki</button>'});
   $('vsebina').innerHTML=`
-  <div class="junak"><span class="znacka ok">Podpisano</span><div class="velika" style="margin-top:10px">${eur(z.skupaj)}</div><div class="mala">${esc(d.podpis.ime)} · ${datum(d.podpis.cas)}</div></div>
+  ${d.poslano?'':'<div class="opozorilo" id="opNeposlano"><b>Potrdilo še ni poslano.</b> Pritisnite spodnji gumb, da ga stranka dobi.</div>'}<div class="junak"><span class="znacka ok">Podpisano</span><div class="velika" style="margin-top:10px">${eur(z.skupaj)}</div><div class="mala">${esc(d.podpis.ime)} · ${datum(d.podpis.cas)}</div></div>
   <div class="povzetek">
     <div class="majhno">${esc(s.ime)}${s.naslov?' · '+esc(s.naslov):''}</div>
     ${d.opis?`<p style="margin:8px 0;white-space:pre-wrap">${esc(d.opis)}</p>`:''}
@@ -576,14 +577,15 @@ async function posljiPdf(d,deli){
   const ime='Potrdilo-dodatno-delo-'+d.stevilka+'.pdf';
   const file=new File([blob],ime,{type:'application/pdf'});
   const iz=izv(d);
-  if(deli&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Potrdilo o dodatnem delu '+d.stevilka,text:'Pozdravljeni, v prilogi je potrdilo o dodatnem delu, ki ste ga podpisali. Lep pozdrav, '+(iz.podjetje||iz.ime||'')});return}catch(e){if(e.name==='AbortError')return}}
-  await prenesi(ime,blob);
+  const oznaci=async()=>{d.poslano=Date.now();await put('dela',d);const o=$('opNeposlano');if(o)o.remove()};
+  if(deli&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Potrdilo o dodatnem delu '+d.stevilka,text:'Pozdravljeni, v prilogi je potrdilo o dodatnem delu, ki ste ga podpisali. Lep pozdrav, '+(iz.podjetje||iz.ime||'')});await oznaci();return}catch(e){if(e.name==='AbortError')return}}
+  if(await prenesi(ime,blob))await oznaci();
   if(deli)sporocilo('PDF je shranjen. Pošljite ga stranki kot prilogo.');
 }
 async function prenesi(ime,blob){
   const dl=window.__prenosi;
-  if(dl){try{await dl.save({filename:ime,data:blob});return}catch(e){return sporocilo('Prenos ni uspel.')}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ime;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  if(dl){try{await dl.save({filename:ime,data:blob});return true}catch(e){sporocilo('Prenos ni uspel.');return false}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ime;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return true
 }
 function izvoziCsv(seznam,oznaka){
   const g=['Številka','Datum','Stranka','Naslov','Davčna stranke','Opis','Postavka','Količina','Enota','Cena na enoto','Znesek','DDV %','Podpisano','Podpisnik','Čas podpisa'];
