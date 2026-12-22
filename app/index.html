@@ -518,8 +518,14 @@ function zaslonNastavitve(){
   <label for="nNaslov">Naslov podjetja</label><input id="nNaslov" autocomplete="street-address" value="${esc(nast.naslov)}">
   <label for="nDavcna">Davčna številka</label><input id="nDavcna" inputmode="numeric" value="${esc(nast.davcna)}">
   <div class="mreza2"><div><label for="nTel">Telefon</label><input id="nTel" type="tel" autocomplete="tel" value="${esc(nast.telefon)}"></div><div><label for="nEmail">E-pošta</label><input id="nEmail" type="email" autocomplete="email" value="${esc(nast.email)}"></div></div>
-  <button class="drugi" id="gUvodN" type="button" style="margin-top:22px">Pokaži navodila za uporabo</button>`;
+  <button class="drugi" id="gUvodN" type="button" style="margin-top:22px">Pokaži navodila za uporabo</button>
+  <h3>Varnostna kopija</h3>
+  <p class="majhno">Podatki so shranjeni samo v tem telefonu. Če aplikacijo izbrišete ali zamenjate telefon, se izgubijo. Kopijo shranite v Datoteke, Google Drive ali si jo pošljite po e-pošti.${nast.zadnjaKopija?` Zadnja kopija: ${dan(nast.zadnjaKopija)}.`:''}</p>
+  <button class="drugi" id="gKopija" type="button" style="margin-top:10px">Shrani varnostno kopijo</button>
+  <label class="drugi" for="fObnovi" style="margin-top:10px;display:flex;justify-content:center;cursor:pointer">Obnovi iz kopije<input id="fObnovi" type="file" accept=".json,application/json" style="display:none"></label>`;
   $('gUvodN').onclick=pokaziUvod;
+  $('gKopija').onclick=shraniKopijo;
+  $('fObnovi').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)obnoviKopijo(f)};
   $('nLogo').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{logo=await logoIz(f);$('logoImg').src=logo;$('logoImg').classList.remove('skrij')}catch(er){sporocilo('Slike ni bilo mogoče odpreti.')}};
   $('gBrezLoga')&&($('gBrezLoga').onclick=()=>{logo='';$('logoImg').classList.add('skrij')});
   vezDavcna('nDavcna');
@@ -599,6 +605,24 @@ async function prenesi(ime,blob){
   const dl=window.__prenosi;
   if(dl){try{await dl.save({filename:ime,data:blob});return true}catch(e){sporocilo('Prenos ni uspel.');return false}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ime;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return true
+}
+async function shraniKopijo(){
+  const podatki={aplikacija:'crnonabelem',verzija:1,cas:Date.now(),nastavitve:nast,gradbisca:grad,dela};
+  const ime='crnonabelem-kopija-'+new Date().toISOString().slice(0,10)+'.json';
+  const blob=new Blob([JSON.stringify(podatki)],{type:'application/json'});
+  let ok=false;
+  try{const f=new File([blob],ime,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Črno na belem, varnostna kopija'});ok=true}}catch(e){if(e.name==='AbortError')return}
+  if(!ok)ok=await prenesi(ime,blob);
+  if(ok){nast.zadnjaKopija=Date.now();await pisiNast();sporocilo('Varnostna kopija je shranjena.');if(location.hash==='#nastavitve')izris()}
+}
+async function obnoviKopijo(f){
+  let p;try{p=JSON.parse(await f.text())}catch(e){return sporocilo('Te datoteke ni mogoče prebrati.')}
+  if(!p||p.aplikacija!=='crnonabelem'||!Array.isArray(p.dela)||!Array.isArray(p.gradbisca))return sporocilo('To ni varnostna kopija aplikacije Črno na belem.');
+  if(!await vprasaj(`Obnovim podatke iz kopije z dne ${dan(p.cas)} (stranke: ${p.gradbisca.length}, dodatna dela: ${p.dela.length})? Obstoječi vnosi ostanejo, enaki se zamenjajo s tistimi iz kopije.`,'Obnovi'))return;
+  for(const g of p.gradbisca){await put('gradbisca',g);const i=grad.findIndex(x=>x.id===g.id);i<0?grad.push(g):grad[i]=g}
+  for(const d of p.dela){await put('dela',d);const i=dela.findIndex(x=>x.id===d.id);i<0?dela.push(d):dela[i]=d}
+  if(p.nastavitve&&!nast.podjetje){nast={...p.nastavitve,...nast,...Object.fromEntries(Object.entries(p.nastavitve).filter(([k,v])=>v&&!nast[k]))};await pisiNast()}
+  sporocilo('Podatki so obnovljeni.');izris();
 }
 function izvoziCsv(seznam,oznaka){
   const g=['Številka','Datum','Stranka','Naslov','Davčna stranke','Opis','Postavka','Količina','Enota','Cena na enoto','Znesek','DDV %','Podpisano','Podpisnik','Čas podpisa'];
