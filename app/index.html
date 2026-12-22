@@ -94,6 +94,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{out
 .postavka input,.postavka select{padding:10px;font-size:16px}
 .postavka .odstrani{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:99px;background:var(--s2);color:var(--m);font-size:18px}
 .postavka .naziv{padding-right:48px}
+.postavka .vrst .lbl{font-size:12px;color:var(--siva);font-weight:600;margin-bottom:-4px}
 .postavka .sk{text-align:right;font-size:14px;color:var(--siva);margin-top:6px}
 .stolpci{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:150px;margin-top:8px}
 .stolpci div{display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;font-size:12px;color:var(--siva);font-weight:600}
@@ -373,26 +374,33 @@ function zaslonDelo(d){
   <div class="info"><span><b style="color:var(--t)">${esc(g.ime)}</b>${g.naslov?' · '+esc(g.naslov):''}</span></div>
   <label for="fOpis" style="margin-top:4px">Kaj je bilo dodatno naročeno?</label>
   <textarea id="fOpis" placeholder="npr. Stranka je na gradbišču naročila dodatno vtičnico v kuhinji. Za narek pritisnite mikrofon na tipkovnici.">${esc(d.opis)}</textarea>
+  <div id="enostavno"><label for="fCenaE">Cena (€)</label><input id="fCenaE" inputmode="decimal" placeholder="npr. 150" value="${esc(d.postavke[0]?.cena||'')}" style="font-size:20px;font-weight:700">
+  <button class="tekst" id="gRazcleni" type="button">+ Razčleni na več postavk (količina, enota)</button></div>
+  <div id="podrobno"><h3>Postavke in cena</h3>
+  <div id="postavke"></div>${dl('lPostavke',[...prejsnjePostavke().values()].map(x=>x.naziv))}
+  <button class="drugi" id="gPostavka" type="button">${IK.plus} Dodaj postavko</button>
+  <p class="majhno" style="margin-top:6px">Če kaj odpade, vpišite ceno z minusom, npr. -50.</p></div>
+  <label for="fDdv">DDV</label><select id="fDdv">${DDV.map(([v,t])=>`<option value="${v}" ${v===String(d.ddv)?'selected':''}>${t}</option>`).join('')}</select>
+  <div class="junak" style="margin-top:14px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="mala" id="izrDdv">Skupaj</span><b id="izrSk" style="font-size:26px"></b></div>
   <h3>Fotografije</h3>
   <label class="dodaj-foto" for="fFoto">${IK.foto} Fotografiraj ali izberi<input id="fFoto" type="file" accept="image/*" multiple></label>
   <div class="foto" id="slike"></div>
   <p class="majhno" style="margin-top:6px">Na fotografijo se samodejno vpišeta datum in ura.</p>
-  <h3>Postavke in cena</h3>
-  <div id="postavke"></div>${dl('lPostavke',[...prejsnjePostavke().values()].map(x=>x.naziv))}
-  <button class="drugi" id="gPostavka" type="button">${IK.plus} Dodaj postavko</button>
-  <p class="majhno" style="margin-top:6px">Če kaj odpade, vpišite ceno z minusom, npr. -50.</p>
-  <label for="fDdv">DDV</label><select id="fDdv">${DDV.map(([v,t])=>`<option value="${v}" ${v===String(d.ddv)?'selected':''}>${t}</option>`).join('')}</select>
-  <div class="junak" style="margin-top:14px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="mala" id="izrDdv">Skupaj</span><b id="izrSk" style="font-size:26px"></b></div>
-  <button class="tekst" id="gIzbrisi" type="button" style="color:var(--rdec)">Izbriši to dodatno delo</button>`;
+  <button class="tekst" id="gIzbrisi" type="button" style="color:var(--rdec);margin-top:10px">Izbriši to dodatno delo</button>`;
   let cas;const shr=()=>{clearTimeout(cas);cas=setTimeout(()=>put('dela',d),350)};
   const osvezi=()=>{const z=izracun(d);$('izrSk').textContent=eur(z.skupaj);$('izrDdv').textContent=st(d.ddv)?`Skupaj z DDV (${eur(z.ddv)})`:'Skupaj';document.querySelectorAll('.postavka .sk').forEach((e,i)=>{const p=d.postavke[i];e.textContent=p?eur(st(p.kolicina)*st(p.cena)):''})};
   const postavke=()=>{
-    $('postavke').innerHTML=d.postavke.map((p,i)=>`<div class="postavka" data-i="${i}">${d.postavke.length>1?`<button class="odstrani" type="button" aria-label="Odstrani postavko">×</button>`:''}<input class="naziv" data-k="naziv" list="lPostavke" autocomplete="off" placeholder="Postavka, npr. vtičnica z montažo" value="${esc(p.naziv)}" aria-label="Naziv postavke"><div class="vrst"><input data-k="kolicina" inputmode="decimal" value="${esc(p.kolicina)}" aria-label="Količina"><select data-k="enota" aria-label="Enota">${ENOTE.map(e=>`<option ${e===p.enota?'selected':''}>${e}</option>`).join('')}</select><input data-k="cena" inputmode="decimal" placeholder="Cena €" value="${esc(p.cena)}" aria-label="Cena na enoto v evrih"></div><div class="sk"></div></div>`).join('');
+    $('postavke').innerHTML=d.postavke.map((p,i)=>`<div class="postavka" data-i="${i}">${d.postavke.length>1?`<button class="odstrani" type="button" aria-label="Odstrani postavko">×</button>`:''}<input class="naziv" data-k="naziv" list="lPostavke" autocomplete="off" placeholder="Postavka, npr. vtičnica z montažo" value="${esc(p.naziv)}" aria-label="Naziv postavke"><div class="vrst"><span class="lbl">Količina</span><span class="lbl">Enota</span><span class="lbl">Cena na enoto €</span><input data-k="kolicina" inputmode="decimal" value="${esc(p.kolicina)}" aria-label="Količina"><select data-k="enota" aria-label="Enota">${ENOTE.map(e=>`<option ${e===p.enota?'selected':''}>${e}</option>`).join('')}</select><input data-k="cena" inputmode="decimal" placeholder="0,00" value="${esc(p.cena)}" aria-label="Cena na enoto v evrih"></div><div class="sk"></div></div>`).join('');
     document.querySelectorAll('.postavka').forEach(r=>{const i=+r.dataset.i;r.querySelectorAll('[data-k]').forEach(e=>e.addEventListener('input',()=>{d.postavke[i][e.dataset.k]=e.value;if(e.dataset.k==='naziv'&&!st(d.postavke[i].cena)){const z=prejsnje.get(e.value.trim().toLowerCase());if(z){d.postavke[i].cena=z.cena;d.postavke[i].enota=z.enota;r.querySelector('[data-k=cena]').value=z.cena;r.querySelector('[data-k=enota]').value=z.enota;sporocilo('Cena iz prejšnjega dela: '+eur(st(z.cena)))}}osvezi();shr()}));const o=r.querySelector('.odstrani');if(o)o.onclick=()=>{d.postavke.splice(i,1);postavke();osvezi();shr()}});
     osvezi();
   };
   const prejsnje=prejsnjePostavke();
   postavke();
+  const enost=()=>!d.podrobno&&d.postavke.length===1&&st(d.postavke[0].kolicina||1)===1&&!(d.postavke[0].naziv||'').trim();
+  const nacin=()=>{const e=enost();$('enostavno').classList.toggle('skrij',!e);$('podrobno').classList.toggle('skrij',e)};
+  nacin();
+  $('fCenaE').oninput=e=>{const p=d.postavke[0];p.cena=e.target.value;p.kolicina='1';p.enota='pavšal';osvezi();shr()};
+  $('gRazcleni').onclick=()=>{d.podrobno=true;const p=d.postavke[0];if(p.enota==='pavšal')p.enota='kos';postavke();nacin();shr();document.querySelector('.postavka .naziv').focus()};
   $('gPostavka').onclick=()=>{d.postavke.push({naziv:'',kolicina:'1',enota:'kos',cena:''});postavke();shr();document.querySelector(`.postavka[data-i="${d.postavke.length-1}"] .naziv`).focus()};
   $('fOpis').oninput=e=>{d.opis=e.target.value;shr()};
   $('fDdv').onchange=e=>{d.ddv=e.target.value;nast.ddv=d.ddv;pisiNast();osvezi();shr()};
@@ -414,14 +422,14 @@ function zmanjsaj(file){return new Promise((r,x)=>{const u=URL.createObjectURL(f
 
 function zaslonPodpis(d){
   const g=gOf(d)||{},z=izracun(d);
-  okvir({naslov:'Potrditev stranke',nazaj:'delo-'+d.id,meni:false,akcija:'<button class="glavni" id="gPotrdi" type="button">Potrdi s podpisom</button>'});
+  okvir({naslov:'Potrditev stranke',nazaj:'delo-'+d.id,meni:false});
   $('vsebina').innerHTML=`
   <p class="majhno">Telefon zdaj podajte stranki.</p>
   <div class="povzetek">
     <div class="majhno">Dodatno delo št. ${esc(d.stevilka)} · ${esc(nast.podjetje||nast.ime||'')}</div>
     ${d.opis?`<p style="margin:8px 0 0;white-space:pre-wrap">${esc(d.opis)}</p>`:''}
     ${d.fotografije.length?`<div class="foto">${d.fotografije.slice(0,6).map(s=>`<div><img src="${s}" alt=""></div>`).join('')}</div>`:''}
-    <div class="racun brez" style="box-shadow:none;padding:0;margin-top:10px">${d.postavke.map(p=>`<div><span>${esc(p.naziv||'Dodatno delo')}<br><span class="majhno">${stv(st(p.kolicina))} ${esc(p.enota)} × ${eur(st(p.cena))}</span></span><span>${eur(st(p.kolicina)*st(p.cena))}</span></div>`).join('')}${st(d.ddv)?`<div style="font-weight:400;font-size:16px"><span>DDV ${stv(st(d.ddv))} %</span><span>${eur(z.ddv)}</span></div>`:''}</div>
+    <div class="racun brez" style="box-shadow:none;padding:0;margin-top:10px">${d.postavke.map(p=>`<div><span>${esc(p.naziv||'Dodatno delo')}${st(p.kolicina)===1&&p.enota==='pavšal'?'':`<br><span class="majhno">${stv(st(p.kolicina))} ${esc(p.enota)} × ${eur(st(p.cena))}</span>`}</span><span>${eur(st(p.kolicina)*st(p.cena))}</span></div>`).join('')}${st(d.ddv)?`<div style="font-weight:400;font-size:16px"><span>DDV ${stv(st(d.ddv))} %</span><span>${eur(z.ddv)}</span></div>`:''}</div>
     <div class="cena">${eur(z.skupaj)}</div>
   </div>
   <div class="izjava">S podpisom potrjujem, da naročam zgoraj opisano dodatno delo in se strinjam z navedeno ceno.</div>
@@ -429,7 +437,8 @@ function zaslonPodpis(d){
   <label>Podpis s prstom</label>
   <div class="platno"><canvas id="cv"></canvas><span></span><em>Podpišite se tukaj</em></div>
   <button class="tekst" id="gPocisti" type="button">Počisti podpis</button>
-  <p class="majhno">Kopijo potrdila boste prejeli takoj po podpisu.</p>`;
+  <button class="glavni" id="gPotrdi" type="button" style="margin-top:8px">Potrdi s podpisom</button>
+  <p class="majhno" style="margin-top:10px">Kopijo potrdila boste prejeli takoj po podpisu.</p>`;
   const cv=$('cv'),ctx=cv.getContext('2d');let crte=0,risem=false,zad=null;
   const velikost=()=>{const r=cv.getBoundingClientRect(),k=window.devicePixelRatio||1;cv.width=r.width*k;cv.height=r.height*k;ctx.setTransform(k,0,0,k,0,0);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0B1F3B';ctx.lineWidth=2.6;crte=0};
   velikost();
@@ -461,7 +470,7 @@ function zaslonPotrdilo(d){
   <div class="povzetek">
     <div class="majhno">${esc(s.ime)}${s.naslov?' · '+esc(s.naslov):''}</div>
     ${d.opis?`<p style="margin:8px 0;white-space:pre-wrap">${esc(d.opis)}</p>`:''}
-    <div class="racun brez" style="box-shadow:none;padding:0">${d.postavke.map(p=>`<div><span>${esc(p.naziv||'Dodatno delo')} <span class="majhno">${stv(st(p.kolicina))} ${esc(p.enota)}</span></span><span>${eur(st(p.kolicina)*st(p.cena))}</span></div>`).join('')}</div>
+    <div class="racun brez" style="box-shadow:none;padding:0">${d.postavke.map(p=>`<div><span>${esc(p.naziv||'Dodatno delo')}${st(p.kolicina)===1&&p.enota==='pavšal'?'':` <span class="majhno">${stv(st(p.kolicina))} ${esc(p.enota)}</span>`}</span><span>${eur(st(p.kolicina)*st(p.cena))}</span></div>`).join('')}${st(d.ddv)?`<div style="font-weight:400;font-size:16px"><span>DDV ${stv(st(d.ddv))} %</span><span>${eur(z.ddv)}</span></div><div style="font-weight:800"><span>Skupaj</span><span>${eur(z.skupaj)}</span></div>`:''}</div>
     ${d.fotografije.length?`<div class="foto">${d.fotografije.map(x=>`<div><img src="${x}" alt=""></div>`).join('')}</div>`:''}
     <h3>Podpis</h3><img class="podpis-slika" src="${d.podpis.slika}" alt="Podpis stranke">
   </div>
