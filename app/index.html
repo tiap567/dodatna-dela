@@ -24,8 +24,7 @@ header>div{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:8px
 header h1{font-size:19px;margin:0;flex:1;line-height:1.2;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ikgumb{background:rgba(244,241,234,.1);color:var(--k);border:0;border-radius:12px;width:44px;height:44px;display:grid;place-items:center;flex:none}
 .ikgumb svg{width:22px;height:22px}
-.ikgumb.mnenje{width:auto;padding:0 12px;gap:6px;display:flex;align-items:center;text-decoration:none;font-weight:700;font-size:14px;background:var(--s);color:var(--m)}
-.ikgumb.mnenje svg{width:18px;height:18px}
+.ob-strani{position:fixed;right:0;bottom:calc(140px + env(safe-area-inset-bottom));z-index:4;writing-mode:vertical-rl;transform:rotate(180deg);background:var(--s);color:var(--m);text-decoration:none;font-weight:700;font-size:13.5px;padding:12px 6px;border-radius:0 10px 10px 0;min-width:30px;opacity:.92;box-shadow:var(--sen)}
 main{max-width:640px;margin:0 auto;padding:16px}
 h2{font-size:26px;line-height:1.12;margin:6px 0 12px;font-weight:800;letter-spacing:-.01em}
 h3{font-size:14px;margin:24px 0 10px;color:var(--siva);font-weight:700}
@@ -144,7 +143,8 @@ dialog p{font-size:17px;font-weight:600}
 </style>
 </head>
 <body>
-<header><div><button class="ikgumb skrij" id="gNazajH" type="button" aria-label="Nazaj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="naslov">Črno na belem</h1><a class="ikgumb mnenje" id="gMnenje" href="#" aria-label="Pošlji mnenje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Mnenje</span></a><button class="ikgumb" id="gNastavitve" type="button" aria-label="Moji podatki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></div></header>
+<header><div><button class="ikgumb skrij" id="gNazajH" type="button" aria-label="Nazaj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="naslov">Črno na belem</h1><button class="ikgumb" id="gNastavitve" type="button" aria-label="Moji podatki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></div></header>
+<a id="gMnenje" class="ob-strani skrij" href="#" aria-label="Pošlji mnenje o aplikaciji">Mnenje</a>
 <main id="vsebina"><p>Nalagam …</p></main>
 <div class="akcija skrij" id="akcija"></div>
 <nav id="meni"><div>
@@ -216,6 +216,7 @@ function okvir({naslov:t,nazaj,meni=true,akcija,varuj}){
   $('gNazajH').classList.toggle('skrij',!nazaj);$('gNazajH').onclick=async()=>{if(varujIzhod&&varujIzhod()&&!await vprasaj('Potrdila še niste poslali stranki ali shranili. Res zapustim? Kasneje ga najdete pri gradbišču.','Zapusti'))return;pojdi(nazaj)};
   $('meni').classList.toggle('skrij',!meni);
   const h=location.hash.slice(1)||'gradbisca';
+  $('gMnenje').classList.toggle('skrij',!/^(gradbisca)?$/.test(h));
   $('mGradbisca').classList.toggle('aktiven',/^(gradbisca|g-)/.test(h));$('mPregled').classList.toggle('aktiven',h==='pregled');
   $('akcija').classList.toggle('skrij',!akcija);$('akcija').innerHTML=akcija?'<div>'+akcija+'</div>':'';
 }
@@ -489,7 +490,7 @@ function zaslonPregled(){
   <h3>Zadnjih 6 mesecev</h3>
   <div class="povzetek"><div class="stolpci">${meseci.map((x,i)=>`<div class="${i===5?'ta':''}">${x.v?`<b>${eurK(x.v)}</b>`:''}<i style="height:${Math.round(x.v/max*100)}%"></i><span style="margin-top:4px">${KRATKO[x.m.getMonth()]}</span></div>`).join('')}</div></div>
   ${cak.length?`<h3>Čaka na podpis (${cak.length})</h3>${cak.map(d=>`<button class="kartica" type="button" data-id="${esc(d.id)}"><div class="ime" style="font-size:16px">${esc((gOf(d)||{}).ime||'')}</div><div class="spd"><span class="znesek" style="font-size:17px">${eur(izracun(d).skupaj)}</span><span class="znacka cak">Čaka na podpis</span></div></button>`).join('')}`:''}
-  ${dela.length?`<button class="drugi" id="gCsv" type="button" style="margin-top:12px">Izvozi vsa dela za račun (Excel)</button><p class="majhno" style="margin-top:6px">Datoteko lahko pošljete računovodji ali jo odprete v Excelu.</p>`:''}${gumbMnenje()}`;
+  ${dela.length?`<button class="drugi" id="gCsv" type="button" style="margin-top:12px">Izvozi vsa dela za račun (Excel)</button><p class="majhno" style="margin-top:6px">Datoteko lahko pošljete računovodji ali jo odprete v Excelu.</p>`:''}`;
   $('mPrej').onclick=()=>{mesecOff--;zaslonPregled()};$('mNasl').onclick=()=>{if(mesecOff<0){mesecOff++;zaslonPregled()}};
   document.querySelectorAll('.kartica').forEach(b=>b.onclick=()=>pojdi('delo-'+b.dataset.id));
   $('gCsv')&&($('gCsv').onclick=()=>izvoziCsv(dela,'vse'));
@@ -507,7 +508,7 @@ function zaslonNastavitve(){
   <label for="nNaslov">Naslov podjetja</label><input id="nNaslov" autocomplete="street-address" value="${esc(nast.naslov)}">
   <label for="nDavcna">Davčna številka</label><input id="nDavcna" inputmode="numeric" value="${esc(nast.davcna)}">
   <div class="mreza2"><div><label for="nTel">Telefon</label><input id="nTel" type="tel" autocomplete="tel" value="${esc(nast.telefon)}"></div><div><label for="nEmail">E-pošta</label><input id="nEmail" type="email" autocomplete="email" value="${esc(nast.email)}"></div></div>
-  <button class="drugi" id="gUvodN" type="button" style="margin-top:22px">Pokaži navodila za uporabo</button>${gumbMnenje()}`;
+  <button class="drugi" id="gUvodN" type="button" style="margin-top:22px">Pokaži navodila za uporabo</button>`;
   $('gUvodN').onclick=pokaziUvod;
   $('nLogo').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{logo=await logoIz(f);$('logoImg').src=logo;$('logoImg').classList.remove('skrij')}catch(er){sporocilo('Slike ni bilo mogoče odpreti.')}};
   $('gBrezLoga')&&($('gBrezLoga').onclick=()=>{logo='';$('logoImg').classList.add('skrij')});
