@@ -24,7 +24,9 @@ header>div{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:8px
 header h1{font-size:19px;margin:0;flex:1;line-height:1.2;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ikgumb{background:rgba(244,241,234,.1);color:var(--k);border:0;border-radius:12px;width:44px;height:44px;display:grid;place-items:center;flex:none}
 .ikgumb svg{width:22px;height:22px}
-.ob-strani{position:fixed;right:0;bottom:calc(140px + env(safe-area-inset-bottom));z-index:4;writing-mode:vertical-rl;transform:rotate(180deg);background:var(--s);color:var(--m);text-decoration:none;font-weight:700;font-size:13.5px;padding:12px 6px;border-radius:0 10px 10px 0;min-width:30px;opacity:.92;box-shadow:var(--sen)}
+.ikgumb.mnenje{width:auto;padding:0 12px;gap:6px;display:flex;align-items:center;text-decoration:none;font-weight:700;font-size:14px;background:var(--s);color:var(--m)}
+.ikgumb.mnenje.skrij{display:none}
+.ikgumb.mnenje svg{width:18px;height:18px}
 main{max-width:640px;margin:0 auto;padding:16px}
 h2{font-size:26px;line-height:1.12;margin:6px 0 12px;font-weight:800;letter-spacing:-.01em}
 h3{font-size:14px;margin:24px 0 10px;color:var(--siva);font-weight:700}
@@ -143,8 +145,7 @@ dialog p{font-size:17px;font-weight:600}
 </style>
 </head>
 <body>
-<header><div><button class="ikgumb skrij" id="gNazajH" type="button" aria-label="Nazaj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="naslov">Črno na belem</h1><button class="ikgumb" id="gNastavitve" type="button" aria-label="Moji podatki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></div></header>
-<a id="gMnenje" class="ob-strani skrij" href="#" aria-label="Pošlji mnenje o aplikaciji">Mnenje</a>
+<header><div><button class="ikgumb skrij" id="gNazajH" type="button" aria-label="Nazaj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="naslov">Črno na belem</h1><a class="ikgumb mnenje skrij" id="gMnenje" href="#" aria-label="Pošlji mnenje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Mnenje</span></a><button class="ikgumb" id="gNastavitve" type="button" aria-label="Moji podatki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></div></header>
 <main id="vsebina"><p>Nalagam …</p></main>
 <div class="akcija skrij" id="akcija"></div>
 <nav id="meni"><div>
