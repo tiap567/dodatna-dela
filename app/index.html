@@ -65,6 +65,8 @@ input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{out
 .foto button{position:absolute;top:5px;right:5px;width:34px;height:34px;border-radius:99px;border:0;background:rgba(11,31,59,.85);color:#fff;font-size:18px;line-height:1}
 .dodaj-foto{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border:2px dashed var(--m2);border-radius:16px;color:var(--m);font-weight:700;background:var(--s2);margin:0}
 .dodaj-foto input{display:none}
+.prevzeto{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;width:100%;text-align:left;background:var(--b);border:0;border-radius:18px;padding:14px 16px;margin-top:16px;color:var(--t);box-shadow:var(--sen);font:inherit}
+.prevzeto b{margin-left:auto;font-size:15px}
 .kartica{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .kartica.drzim{transform:scale(.98);transition:transform .6s}
 .foto-gumbi{gap:10px}.foto-gumbi .dodaj-foto{font-size:15px;padding:0 8px}
@@ -326,7 +328,9 @@ function zaslonGradbisce(g){
   </div>
   <h3>Dodatna dela</h3>${dd.length?'<p class="majhno" style="margin:-4px 0 10px">Za izbris delo pridržite s prstom.</p>':''}
   ${dd.length?dd.map(d=>`<button class="kartica" type="button" data-id="${esc(d.id)}"><div class="zg"><span>št. ${esc(d.stevilka)}</span><span>${dan(d.podpis?.cas||d.ustvarjeno)}</span></div><div class="opis" style="color:var(--t);font-weight:600;font-size:16px">${esc(d.opis||(d.postavke||[]).map(p=>p.naziv).filter(Boolean).join(', ')||'Brez opisa')}</div><div class="spd"><span class="znesek">${eur(izracun(d).skupaj)}</span><span class="znacka ${d.podpis?(d.poslano?'ok':'cak'):'cak'}">${d.podpis?(d.poslano?'Podpisano':'Podpisano, ni poslano'):'Čaka na podpis'}</span></div></button>`).join(''):'<p class="majhno">Še ni dodatnih del. Ko stranka naroči kaj, česar ni bilo v ponudbi, pritisnite spodnji gumb.</p>'}
-  <div class="vrsta" style="margin-top:8px"><button class="drugi" id="gUrediG" type="button">Uredi stranko</button>${dd.length?'<button class="drugi" id="gCsv" type="button">Izvoz za račun</button>':''}</div>`;
+  <div class="vrsta" style="margin-top:8px"><button class="drugi" id="gUrediG" type="button">Uredi stranko</button>${dd.length?'<button class="drugi" id="gCsv" type="button">Izvoz za račun</button>':''}</div>
+  ${g.prevzem?`<button class="prevzeto" id="gPrevzem" type="button"><span class="znacka ok">Delo prevzeto</span><span>${esc(g.prevzem.ime)} · ${dan(g.prevzem.cas)}</span><b>Odpri zapisnik ›</b></button>`:`<button class="tekst" id="gPrevzem" type="button" style="margin-top:14px">Delo končano? Stranka podpiše prevzem</button>`}`;
+  $('gPrevzem').onclick=()=>pojdi('prevzem-'+g.id);
   document.querySelectorAll('.kartica').forEach(b=>{b.onclick=()=>{if(b.dataset.dolg){delete b.dataset.dolg;return}const d=dela.find(x=>x.id===b.dataset.id);pojdi((d.podpis?'potrdilo-':'delo-')+d.id)};
     dolgPritisk(b,async()=>{const d=dela.find(x=>x.id===b.dataset.id);if(!d)return;
       const t=d.podpis?`Izbrišem dodatno delo št. ${d.stevilka}? To delo je že podpisano. Izgubili boste podpis stranke in potrdilo, tega ni mogoče razveljaviti.`:`Izbrišem dodatno delo št. ${d.stevilka}? Tega ni mogoče razveljaviti.`;
@@ -494,6 +498,116 @@ function zaslonPotrdilo(d){
   $('gPrenesi').onclick=()=>posljiPdf(d,false);
 }
 
+/* ---------- prevzem dela ---------- */
+function podpisnoPlatno(cv){
+  const ctx=cv.getContext('2d');let crte=0,risem=false,zad=null;
+  const velikost=()=>{const r=cv.getBoundingClientRect(),k=window.devicePixelRatio||1;cv.width=r.width*k;cv.height=r.height*k;ctx.setTransform(k,0,0,k,0,0);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0B1F3B';ctx.lineWidth=2.6;crte=0};
+  velikost();
+  const tocka=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);risem=true;zad=tocka(e);ctx.beginPath();ctx.arc(zad[0],zad[1],1.3,0,7);ctx.fillStyle='#0B1F3B';ctx.fill();crte++};
+  cv.onpointermove=e=>{if(!risem)return;e.preventDefault();const p=tocka(e);ctx.beginPath();ctx.moveTo(zad[0],zad[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();zad=p};
+  cv.onpointerup=cv.onpointercancel=()=>{risem=false};
+  return{pocisti:velikost,imaPodpis:()=>crte>0};
+}
+const delaPrevzema=g=>delaG(g).filter(d=>d.podpis).sort((a,b)=>a.ustvarjeno-b.ustvarjeno);
+function zaslonPrevzem(g){
+  if(!nast.podjetje&&!nast.ime){vrniPo='prevzem-'+g.id;sporocilo('Najprej vpišite svoje podatke.');return pojdi('nastavitve')}
+  okvir({naslov:'Prevzem dela',nazaj:'g-'+g.id,meni:false});
+  const pd=delaPrevzema(g);
+  $('vsebina').innerHTML=`
+  <p class="majhno">Ko je delo končano, telefon podajte stranki. S podpisom potrdi, da je delo prevzela.</p>
+  <div class="povzetek">
+    <div class="majhno">Izvajalec: ${esc(nast.podjetje||nast.ime)}</div>
+    <div style="font-weight:700;font-size:18px;margin-top:6px">${esc(g.ime)}</div>
+    ${g.naslov?`<div class="majhno">${esc(g.naslov)}</div>`:''}
+    ${pd.length?`<div class="majhno" style="margin-top:10px">Vključena podpisana dodatna dela: ${pd.length}</div>`:''}
+  </div>
+  <label for="fOpombe">Pripombe stranke (ni obvezno)</label>
+  <textarea id="fOpombe" placeholder="Če je vse v redu, pustite prazno."></textarea>
+  <div class="izjava" id="izjavaP"></div>
+  <label for="fPrevzemnik">Ime in priimek stranke</label><input id="fPrevzemnik" autocomplete="off" value="${esc(g.ime||'')}">
+  <label>Podpis s prstom</label>
+  <div class="platno"><canvas id="cv"></canvas><span></span><em>Podpišite se tukaj</em></div>
+  <button class="tekst" id="gPocisti" type="button">Počisti podpis</button>
+  <button class="glavni" id="gPotrdiP" type="button" style="margin-top:8px">Potrdi prevzem s podpisom</button>`;
+  const izj=()=>$('izjavaP').textContent=izjavaPrevzema($('fOpombe').value.trim());
+  izj();$('fOpombe').oninput=izj;
+  const pl=podpisnoPlatno($('cv'));
+  $('gPocisti').onclick=pl.pocisti;
+  $('gPotrdiP').onclick=async()=>{
+    const ime=$('fPrevzemnik').value.trim();
+    if(!ime)return sporocilo('Vpišite ime stranke.');
+    if(!pl.imaPodpis())return sporocilo('Prosimo, podpišite se v belo polje.');
+    const p={ime,cas:Date.now(),opombe:$('fOpombe').value.trim(),slika:obreziPodpis($('cv')),stranka:{ime:g.ime,naslov:g.naslov,telefon:g.telefon,email:g.email,davcna:g.davcna},izvajalec:{...nast},dela:pd.map(d=>({stevilka:d.stevilka,opis:d.opis||(d.postavke||[]).map(x=>x.naziv).filter(Boolean).join(', '),skupaj:izracun(d).skupaj}))};
+    p.zgoscena=await zgoscena({...p,izvajalec:undefined});
+    g.prevzem=p;await put('gradbisca',g);history.replaceState(null,'','#prevzem-'+g.id);izris();sporocilo('Prevzem je podpisan. Zdaj pošljite zapisnik stranki.');
+  };
+}
+const izjavaPrevzema=op=>op?'S podpisom potrjujem, da je delo končano in da ga prevzemam, s pripombami, navedenimi zgoraj.':'S podpisom potrjujem, da je delo končano in da ga prevzemam brez pripomb.';
+function zaslonZapisnik(g){
+  const p=g.prevzem;
+  okvir({naslov:'Zapisnik o prevzemu',nazaj:'g-'+g.id,varuj:()=>!p.poslano,meni:false,akcija:'<button class="glavni" id="gDeliP" type="button">Pošlji zapisnik stranki</button>'});
+  $('vsebina').innerHTML=`
+  ${p.poslano?'':'<div class="opozorilo" id="opNeposlano"><b>Zapisnik še ni poslan.</b> Pritisnite spodnji gumb, da ga stranka dobi.</div>'}
+  <div class="junak"><span class="znacka ok">Delo prevzeto</span><div class="velika" style="margin-top:10px;font-size:26px">${esc(p.stranka.ime)}</div><div class="mala">${esc(p.ime)} · ${datum(p.cas)}</div></div>
+  <div class="povzetek">
+    ${p.stranka.naslov?`<div class="majhno">${esc(p.stranka.naslov)}</div>`:''}
+    <h3 style="margin-top:8px">Pripombe stranke</h3><p style="margin:0;white-space:pre-wrap">${p.opombe?esc(p.opombe):'Brez pripomb.'}</p>
+    ${p.dela.length?`<h3>Podpisana dodatna dela</h3><div class="racun brez" style="box-shadow:none;padding:0">${p.dela.map(d=>`<div><span>št. ${esc(d.stevilka)} <span class="majhno">${esc(d.opis||'')}</span></span><span>${eur(d.skupaj)}</span></div>`).join('')}</div>`:''}
+    <h3>Podpis</h3><img class="podpis-slika" src="${p.slika}" alt="Podpis stranke">
+  </div>
+  <button class="drugi" id="gPrenesiP" type="button" style="margin-top:14px">Shrani PDF v telefon</button>
+  <p class="majhno" style="margin-top:8px">»Pošlji zapisnik stranki« odpre Viber, WhatsApp, e-pošto ali SMS.</p>
+  <button class="tekst" id="gIzbrisiP" type="button" style="color:var(--rdec);margin-top:10px">Izbriši zapisnik o prevzemu</button>`;
+  $('gDeliP').onclick=()=>posljiPrevzem(g,true);
+  $('gPrenesiP').onclick=()=>posljiPrevzem(g,false);
+  $('gIzbrisiP').onclick=async()=>{if(await vprasaj('Izbrišem zapisnik o prevzemu? Izgubili boste podpis stranke, tega ni mogoče razveljaviti.','Izbriši')){delete g.prevzem;await put('gradbisca',g);pojdi('g-'+g.id)}};
+}
+async function pdfPrevzem(g){
+  if(!window.jspdf)await naloziSkripto('jspdf.umd.min.js');
+  if(!window.PISAVA_NAVADNA)await naloziSkripto('pisave.js');
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+  doc.addFileToVFS('n.ttf',window.PISAVA_NAVADNA);doc.addFont('n.ttf','D','normal');doc.addFileToVFS('b.ttf',window.PISAVA_KREPKA);doc.addFont('b.ttf','D','bold');
+  const p=g.prevzem,W=210,L=16,R=W-16,M='#0B1F3B',iz=p.izvajalec&&(p.izvajalec.ime||p.izvajalec.podjetje)?p.izvajalec:nast,s=p.stranka;let y;
+  const pis=(t,x,yy,o={})=>{doc.setFont('D',o.b?'bold':'normal');doc.setFontSize(o.s||10);doc.setTextColor(o.c||M);doc.text(String(t),x,yy,o.a?{align:o.a}:undefined)};
+  const prostor=h=>{if(y+h>280){doc.addPage();y=20}};
+  const odst=(t,sz=10.5)=>{doc.setFont('D','normal');doc.setFontSize(sz);doc.splitTextToSize(t,R-L).forEach(v=>{prostor(6);pis(v,L,y,{s:sz});y+=sz*0.5})};
+  doc.setFillColor(M);doc.rect(0,0,W,34,'F');
+  pis('ZAPISNIK O PREVZEMU DELA',L,16,{b:1,s:17,c:'#F4F1EA'});
+  pis(datum(p.cas),L,25,{s:10,c:'#BFD3E6'});
+  if(iz.logo){try{const q=doc.getImageProperties(iz.logo);const h=22,w=Math.min(50,h*q.width/q.height),hh=w*q.height/q.width;doc.setFillColor('#FFFFFF');doc.roundedRect(R-w-4,6,w+4,hh+4,2,2,'F');doc.addImage(iz.logo,'JPEG',R-w-2,8,w,hh)}catch(e){}}
+  y=46;
+  const blok=(x,nsl,vr)=>{pis(nsl,x,y,{b:1,s:8,c:'#5b6677'});let yy=y+5.5;vr.filter(Boolean).forEach((v,i)=>{pis(v,x,yy,{b:i===0,s:10});yy+=5});return yy};
+  const y1=blok(L,'IZVAJALEC',[iz.podjetje||iz.ime,iz.podjetje&&iz.ime?iz.ime:'',iz.naslov,iz.davcna?'Davčna št.: '+iz.davcna:'',[iz.telefon,iz.email].filter(Boolean).join(' · ')]);
+  const y2=blok(110,'NAROČNIK',[s.ime,s.naslov?'Gradbišče: '+s.naslov:'',s.davcna?'Davčna št.: '+s.davcna:'',[s.telefon,s.email].filter(Boolean).join(' · ')]);
+  y=Math.max(y1,y2)+5;
+  doc.setDrawColor('#BFD3E6');doc.setLineWidth(.4);doc.line(L,y,R,y);y+=8;
+  if(p.dela.length){pis('PODPISANA DODATNA DELA',L,y,{b:1,s:8,c:'#5b6677'});y+=6;
+    for(const d of p.dela){doc.setFont('D','normal');doc.setFontSize(10);const vr=doc.splitTextToSize('št. '+d.stevilka+(d.opis?'  '+d.opis:''),150);prostor(vr.length*4.8+3);vr.forEach((v,i)=>pis(v,L,y+i*4.8,{}));pis(eur(d.skupaj),R,y,{a:'right'});y+=vr.length*4.8+2}
+    y+=5}
+  pis('PRIPOMBE NAROČNIKA',L,y,{b:1,s:8,c:'#5b6677'});y+=6;odst(p.opombe||'Brez pripomb.',11);y+=6;
+  prostor(62);
+  pis('POTRDITEV PREVZEMA',L,y,{b:1,s:8,c:'#5b6677'});y+=6;odst(izjavaPrevzema(p.opombe));y+=3;
+  const q=doc.getImageProperties(p.slika);let pw=Math.min(80,26*q.width/q.height),ph=pw*q.height/q.width;
+  doc.addImage(p.slika,'PNG',L,y,pw,ph);y+=ph+2;
+  doc.setDrawColor(M);doc.line(L,y,L+85,y);y+=5;
+  pis(p.ime,L,y,{b:1});pis('Podpisano: '+datum(p.cas),L,y+5,{s:9,c:'#5b6677'});
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor('#BFD3E6');doc.line(L,286,R,286);pis('Podpisano na napravi izvajalca, kopijo prejme naročnik. Kontrolna koda: '+(p.zgoscena||'').slice(0,16).toUpperCase()+'  ·  Črno na belem, crnonabelem.si',L,290.5,{s:7,c:'#5b6677'});pis(i+'/'+n,R,290.5,{s:7,c:'#5b6677',a:'right'})}
+  return doc.output('blob');
+}
+async function posljiPrevzem(g,deli){
+  sporocilo('Pripravljam PDF …');
+  let blob;try{blob=await pdfPrevzem(g)}catch(e){console.error(e);return sporocilo('PDF-ja ni bilo mogoče pripraviti.')}
+  const ime=('Zapisnik-prevzem-'+g.ime).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/-+$/,'')+'.pdf';
+  const file=new File([blob],ime,{type:'application/pdf'});
+  const iz=g.prevzem.izvajalec||nast;
+  const oznaci=async()=>{g.prevzem.poslano=Date.now();await put('gradbisca',g);const o=$('opNeposlano');if(o)o.remove()};
+  if(deli&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Zapisnik o prevzemu dela',text:'Pozdravljeni, v prilogi je zapisnik o prevzemu dela, ki ste ga podpisali. Lep pozdrav, '+(iz.podjetje||iz.ime||'')});await oznaci();return}catch(e){if(e.name==='AbortError')return}}
+  if(await prenesi(ime,blob))await oznaci();
+  if(deli)sporocilo('PDF je shranjen. Pošljite ga stranki kot prilogo.');
+}
+
 /* ---------- pregled ---------- */
 let mesecOff=0;
 function zaslonPregled(){
@@ -659,6 +773,7 @@ function izris(){
   if(h==='pregled')return zaslonPregled();
   if(h==='novo')return zaslonNovo();
   if(h==='g-novo')return zaslonUrediG(null);
+  if((m=h.match(/^prevzem-(.+)$/))){const g=grad.find(x=>x.id===m[1]);if(g)return g.prevzem?zaslonZapisnik(g):zaslonPrevzem(g)}
   if((m=h.match(/^g-uredi-(.+)$/))){const g=grad.find(x=>x.id===m[1]);if(g)return zaslonUrediG(g)}
   if((m=h.match(/^g-(.+)$/))){const g=grad.find(x=>x.id===m[1]);if(g)return zaslonGradbisce(g)}
   if((m=h.match(/^(delo|podpis|potrdilo)-(.+)$/))){const d=dela.find(x=>x.id===m[2]);if(d){if(d.podpis)return zaslonPotrdilo(d);return m[1]==='podpis'?zaslonPodpis(d):zaslonDelo(d)}}
