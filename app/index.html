@@ -65,6 +65,8 @@ input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{out
 .foto button{position:absolute;top:5px;right:5px;width:34px;height:34px;border-radius:99px;border:0;background:rgba(11,31,59,.85);color:#fff;font-size:18px;line-height:1}
 .dodaj-foto{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border:2px dashed var(--m2);border-radius:16px;color:var(--m);font-weight:700;background:var(--s2);margin:0}
 .dodaj-foto input{display:none}
+.kartica{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.kartica.drzim{transform:scale(.98);transition:transform .6s}
 .foto-gumbi{gap:10px}.foto-gumbi .dodaj-foto{font-size:15px;padding:0 8px}
 .junak{background:var(--m);color:var(--k);border-radius:22px;padding:20px;margin-bottom:16px;position:relative;overflow:hidden}
 .junak::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(191,211,230,.12)}
@@ -304,6 +306,13 @@ function zaslonGradbisca(){
   izrisi('');$('iskanje').oninput=e=>izrisi(e.target.value);
 }
 
+function dolgPritisk(el,fn){
+  let t=null,x0=0,y0=0;const stop=()=>{clearTimeout(t);t=null;el.classList.remove('drzim')};
+  el.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;stop();el.classList.add('drzim');t=setTimeout(()=>{t=null;el.classList.remove('drzim');el.dataset.dolg='1';setTimeout(()=>delete el.dataset.dolg,3000);navigator.vibrate?.(30);fn()},600)});
+  el.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop()});
+  ['pointerup','pointercancel','pointerleave'].forEach(v=>el.addEventListener(v,stop));
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+}
 function zaslonGradbisce(g){
   okvir({naslov:g.ime,nazaj:'gradbisca'});
   const dd=delaG(g).sort((a,b)=>b.ustvarjeno-a.ustvarjeno),pod=dd.filter(d=>d.podpis),vd=pod.reduce((s,d)=>s+izracun(d).skupaj,0),cak=dd.filter(d=>!d.podpis);
@@ -315,10 +324,13 @@ function zaslonGradbisce(g){
     ${cak.length?`<div><span class="majhno">Čaka na podpis (${cak.length})</span><span class="majhno">${eur(cak.reduce((s,d)=>s+izracun(d).skupaj,0))}</span></div>`:''}
     <div><span>Skupaj za račun</span><span>${eur(st(g.ponudba)+vd)}</span></div>
   </div>
-  <h3>Dodatna dela</h3>
+  <h3>Dodatna dela</h3>${dd.length?'<p class="majhno" style="margin:-4px 0 10px">Za izbris delo pridržite s prstom.</p>':''}
   ${dd.length?dd.map(d=>`<button class="kartica" type="button" data-id="${esc(d.id)}"><div class="zg"><span>št. ${esc(d.stevilka)}</span><span>${dan(d.podpis?.cas||d.ustvarjeno)}</span></div><div class="opis" style="color:var(--t);font-weight:600;font-size:16px">${esc(d.opis||(d.postavke||[]).map(p=>p.naziv).filter(Boolean).join(', ')||'Brez opisa')}</div><div class="spd"><span class="znesek">${eur(izracun(d).skupaj)}</span><span class="znacka ${d.podpis?(d.poslano?'ok':'cak'):'cak'}">${d.podpis?(d.poslano?'Podpisano':'Podpisano, ni poslano'):'Čaka na podpis'}</span></div></button>`).join(''):'<p class="majhno">Še ni dodatnih del. Ko stranka naroči kaj, česar ni bilo v ponudbi, pritisnite spodnji gumb.</p>'}
   <div class="vrsta" style="margin-top:8px"><button class="drugi" id="gUrediG" type="button">Uredi stranko</button>${dd.length?'<button class="drugi" id="gCsv" type="button">Izvoz za račun</button>':''}</div>`;
-  document.querySelectorAll('.kartica').forEach(b=>b.onclick=()=>{const d=dela.find(x=>x.id===b.dataset.id);pojdi((d.podpis?'potrdilo-':'delo-')+d.id)});
+  document.querySelectorAll('.kartica').forEach(b=>{b.onclick=()=>{if(b.dataset.dolg){delete b.dataset.dolg;return}const d=dela.find(x=>x.id===b.dataset.id);pojdi((d.podpis?'potrdilo-':'delo-')+d.id)};
+    dolgPritisk(b,async()=>{const d=dela.find(x=>x.id===b.dataset.id);if(!d)return;
+      const t=d.podpis?`Izbrišem dodatno delo št. ${d.stevilka}? To delo je že podpisano. Izgubili boste podpis stranke in potrdilo, tega ni mogoče razveljaviti.`:`Izbrišem dodatno delo št. ${d.stevilka}? Tega ni mogoče razveljaviti.`;
+      if(await vprasaj(t,'Izbriši')){await del('dela',d.id);dela=dela.filter(x=>x.id!==d.id);sporocilo('Dodatno delo je izbrisano.');izris()}})});
   $('gUrediG').onclick=()=>pojdi('g-uredi-'+g.id);
   $('gCsv')&&($('gCsv').onclick=()=>izvoziCsv(dd,g.ime));
   okvir({naslov:g.ime,nazaj:'gradbisca',meni:false,akcija:`<button class="glavni" id="gNovoD" type="button">${IK.plus} Novo dodatno delo</button>`});
