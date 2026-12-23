@@ -375,7 +375,7 @@ function zaslonNovo(){
 async function novoDelo(g,zamenjaj){
   const leto=new Date().getFullYear();
   const st_=dela.filter(d=>String(d.stevilka).startsWith(leto+'-')).map(d=>parseInt(String(d.stevilka).split('-')[1])||0);
-  const d={id:novId(),gradbisceId:g.id,stevilka:leto+'-'+String((st_.length?Math.max(...st_):0)+1).padStart(3,'0'),ustvarjeno:Date.now(),opis:'',fotografije:[],postavke:[{naziv:'',kolicina:'1',enota:'kos',cena:''}],ddv:nast.ddv??'0',podpis:null};
+  const d={id:novId(),gradbisceId:g.id,stevilka:leto+'-'+String((st_.length?Math.max(...st_):0)+1).padStart(3,'0'),ustvarjeno:Date.now(),opis:'',fotografije:[],postavke:[{naziv:'',kolicina:'1',enota:'kos',cena:''}],ddv:nast.ddv??'0',podpis:null,nov:true};
   await put('dela',d);dela.push(d);
   if(zamenjaj)history.replaceState(null,'','#delo-'+d.id);else history.pushState(null,'','#delo-'+d.id);izris();
 }
@@ -647,9 +647,12 @@ function izvoziCsv(seznam,oznaka){
 }
 
 /* ---------- usmerjanje ---------- */
+const prazno=d=>d.nov&&!d.podpis&&!(d.opis||'').trim()&&!(d.fotografije||[]).length&&(d.postavke||[]).every(p=>!(p.naziv||'').trim()&&!String(p.cena||'').trim());
+function pocistiPrazne(h){for(const d of dela.filter(x=>prazno(x)&&h!=='delo-'+x.id&&h!=='podpis-'+x.id)){del('dela',d.id);dela=dela.filter(x=>x.id!==d.id)}}
 function izris(){
   window.scrollTo(0,0);
   const h=location.hash.slice(1)||'gradbisca';
+  pocistiPrazne(h);
   let m;
   if(h==='namesti'){history.replaceState(null,'','#gradbisca');return zaslonGradbisca()}
   if(h==='nastavitve')return zaslonNastavitve();
