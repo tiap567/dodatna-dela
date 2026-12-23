@@ -65,6 +65,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{out
 .foto button{position:absolute;top:5px;right:5px;width:34px;height:34px;border-radius:99px;border:0;background:rgba(11,31,59,.85);color:#fff;font-size:18px;line-height:1}
 .dodaj-foto{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border:2px dashed var(--m2);border-radius:16px;color:var(--m);font-weight:700;background:var(--s2);margin:0}
 .dodaj-foto input{display:none}
+.foto-gumbi{gap:10px}.foto-gumbi .dodaj-foto{font-size:15px;padding:0 8px}
 .junak{background:var(--m);color:var(--k);border-radius:22px;padding:20px;margin-bottom:16px;position:relative;overflow:hidden}
 .junak::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(191,211,230,.12)}
 .junak .mala{font-size:14px;color:var(--s);font-weight:600}
@@ -383,7 +384,7 @@ function zaslonDelo(d){
   <label for="fDdv">DDV</label><select id="fDdv">${DDV.map(([v,t])=>`<option value="${v}" ${v===String(d.ddv)?'selected':''}>${t}</option>`).join('')}</select>
   <div class="junak" style="margin-top:14px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="mala" id="izrDdv">Skupaj</span><b id="izrSk" style="font-size:26px"></b></div>
   <h3>Fotografije</h3>
-  <label class="dodaj-foto" for="fFoto">${IK.foto} Fotografiraj ali izberi<input id="fFoto" type="file" accept="image/*" multiple></label>
+  <div class="mreza2 foto-gumbi"><label class="dodaj-foto" for="fKamera">${IK.foto} Slikaj zdaj<input id="fKamera" type="file" accept="image/*" capture="environment"></label><label class="dodaj-foto" for="fFoto"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4.5 3.5"/></svg> Iz galerije<input id="fFoto" type="file" accept="image/*" multiple></label></div>
   <div class="foto" id="slike"></div>
   <p class="majhno" style="margin-top:6px">Na fotografijo se samodejno vpišeta datum in ura.</p>
   <button class="tekst" id="gIzbrisi" type="button" style="color:var(--rdec);margin-top:10px">Izbriši to dodatno delo</button>`;
@@ -406,7 +407,7 @@ function zaslonDelo(d){
   $('fDdv').onchange=e=>{d.ddv=e.target.value;nast.ddv=d.ddv;pisiNast();osvezi();shr()};
   const slike=()=>{$('slike').innerHTML=d.fotografije.map((s,i)=>`<div><img src="${s}" alt="Fotografija ${i+1}"><button type="button" data-i="${i}" aria-label="Odstrani fotografijo">×</button></div>`).join('');$('slike').querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(await vprasaj('Odstranim to fotografijo?','Odstrani')){d.fotografije.splice(+b.dataset.i,1);put('dela',d);slike()}})};
   slike();
-  $('fFoto').onchange=async e=>{const f=[...e.target.files];e.target.value='';if(!f.length)return;sporocilo('Pripravljam fotografije …');for(const x of f){try{d.fotografije.push(await zmanjsaj(x))}catch(er){sporocilo('Te slike ni bilo mogoče odpreti.')}}await put('dela',d);slike()};
+  $('fKamera').onchange=$('fFoto').onchange=async e=>{const f=[...e.target.files];e.target.value='';if(!f.length)return;sporocilo('Pripravljam fotografije …');for(const x of f){try{d.fotografije.push(await zmanjsaj(x))}catch(er){sporocilo('Te slike ni bilo mogoče odpreti.')}}await put('dela',d);slike()};
   $('gIzbrisi').onclick=async()=>{if(await vprasaj('Izbrišem to dodatno delo? Tega ni mogoče razveljaviti.','Izbriši')){await del('dela',d.id);dela=dela.filter(x=>x.id!==d.id);pojdi('g-'+d.gradbisceId)}};
   $('gPodpis').onclick=async()=>{
     d.postavke=d.postavke.filter(p=>p.naziv.trim()||st(p.cena));if(!d.postavke.length)d.postavke=[{naziv:'',kolicina:'1',enota:'kos',cena:''}];
